@@ -7,7 +7,7 @@ argument-hint: "<JIRA-KEY>"
 # API doc for FE
 
 Read first:
-- `<plugin-root>/reference/core.md` (`<plugin-root>` = two folders above this file; if `reference/core.md` is not there, stop: the plugin is installed incompletely)
+- `../../reference/core.md` (path relative to this file; stop if it is missing: the plugin is installed incompletely)
 - **`references/api-documentation.md`**. These are the rules (§1–§6). This file only describes the steps.
   If `paths.apiDocRules` is set in `.dev-flow.json`, read that file too. Where the two differ, the project's file wins.
 
@@ -24,21 +24,12 @@ A ticket that changes no endpoint skips this stage (core.md, stages that do not 
    - If one is already documented under its own shared heading, link to it.
    - If not, document it under its own heading. Do not tie it to this ticket's number.
 3. Read the request/response models, validators, enums, handlers and the controller/route for each endpoint.
-4. Write the section in **English** (§3), in the order §2 requires, using
-   `<plugin-root>/templates/api-doc-section.md`:
-   1. **Scope**: what is delivered and what is explicitly **not** (deferred or blocked, with the ticket key).
-   2. The **"APIs this ticket needs"** table.
-   3. Per endpoint:
-      - method + full URL with query params
-      - **request** JSON with inline annotations (required/optional, default, units). Every enum-backed field gets its value table (e.g. `0=Draft, 1=Submitted`).
-      - **response** shaped exactly like the real one, taken from the passing test in the log. Trim long arrays and anonymise real personal data.
-      - **errors**: every non-200 status with the **exact** triggering condition (which field, which rule), from the validators and handlers.
-      - **Notes for FE**: full-replace vs partial-update, silently ignored fields, mode-dependent fields, rules split across endpoints.
+4. Write the section in **English** (§3), exactly as §2 lays it out, using `<plugin-root>/templates/api-doc-section.md`.
+   Take each response from the passing test in the log; trim long arrays and anonymise real personal data.
 5. Where to write (§6): append to `apiTest.apiDocFile` under `## <KEY> — <title>`.
    - If the ticket's contract was revised later, add a **dated sub-entry**. Do not rewrite history.
    - Flag a breaking change explicitly.
-6. Self-check against the §2 list before finishing: Scope and the APIs table are there, and every endpoint has all
-   five parts (method + full URL, request, response, errors, Notes for FE).
+6. Self-check against §2 before finishing: Scope, the APIs table, and all five parts for every endpoint.
 
 ## Finish (§5)
 - This is a **draft**. Never call a Jira tool to post it, unless the user explicitly asks for that in the same turn.

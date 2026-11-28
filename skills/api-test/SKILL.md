@@ -6,13 +6,13 @@ argument-hint: "<local|dev|qa> [<JIRA-KEY>] [TC ids]"
 
 # API test
 
-Read `<plugin-root>/reference/core.md` first (`<plugin-root>` = two folders above this file; if `reference/core.md` is not there, stop: the plugin is installed incompletely). Its Safety rules apply throughout. Read `<plugin-root>/reference/testing.md` for local runs.
+Read `../../reference/core.md` first (path relative to this file; stop if it is missing: the plugin is installed incompletely). Its Safety rules apply throughout. Read `<plugin-root>/reference/testing.md` for local runs.
 
 ## Inputs
 - Environment: `local`, `dev`, `qa`, or any other target defined in the config (e.g. a second API).
 - Ticket: from the argument or the current ticket context. Run the test cases in `spec.md` that list this
   environment, or the TC ids given. Without a spec, agree on a short list of cases with the user first.
-- Config: `apiTest.configFile`, inspected only with `show-config.ps1`.
+- Config: `apiTest.configFile`, inspected only with `<plugin-root>/scripts/show-config.ps1`.
 - Swagger: if the config has `swaggerPath`, download it with
   `call-api.ps1 -Target <env> -Path <swaggerPath> -NoAuth -OutFile <cache dir>/swagger-<env>.json`
   (drop `-NoAuth` if it needs a token). Use it to confirm routes and schemas before building request bodies.
@@ -43,7 +43,7 @@ Each project logs in differently. The how-to is per environment in the config (`
 ```
 pwsh -NoProfile -File "<plugin-root>/scripts/call-api.ps1" -Target <env> -Method POST -Path /x -BodyFile <tmp.json> -Expect 201
 ```
-- Write request bodies to a temp file in the cache dir (`<workspace>/cache/<repo>/`) instead of inline quoting.
+- Write request bodies to a temp file in `<cache dir>` instead of inline quoting.
 - Exit codes: 0 pass, 1 unexpected status, 2 network error, 3 no token, 4 token expired (log in again).
 - Check the body, not only the status: compare the key fields against the TC's expected result.
 - Chain cases where needed. For example, create, then GET the created id, then verify the fields.
@@ -82,6 +82,7 @@ no delete endpoint, write `Test data left in place: <ids>` in the log entry.
 
 ## Finish
 Report as `passed / failed / skipped per TC`. Update `state.json` with `tested.<env>` (`by: "agent"`, cases, counts)
-and the stage `tested-<env>` when everything passed. Next step:
+and the stage `tested-<env>` when everything passed. Only `local`, `dev` and `qa` have a stage; other targets
+change `tested.<target>` only. Next step:
 - after local passes: `commit-draft`, then the user commits, pushes and deploys, then `api-test dev`
 - after all target environments pass: `api-doc`

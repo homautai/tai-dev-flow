@@ -8,6 +8,23 @@ Scripts: `pwsh -NoProfile -File "<plugin-root>/scripts/<name>.ps1" …` (PowerSh
 ## Pipeline and gates
 `ticket-fetch → ticket-clarify → ticket-spec ⏸ → implement → code-review ⏸ → api-test local → commit-draft ⏸
 → api-test dev → api-test qa → api-doc ⏸ → work-log ⏸`. ⏸ = stop until the user explicitly approves.
+Writes on shared environments and anything the user must deploy are gates too.
+
+Next skill from `state.json.stage` (stages recorded in `skipped` are passed over):
+
+| `stage` | Next skill |
+|---|---|
+| no `state.json` | `ticket-fetch` |
+| `fetched` | `ticket-clarify` (or small change mode, see `dev-flow`) |
+| `clarified` | `ticket-spec` |
+| `specified` | `implement` |
+| `implemented` | `code-review` |
+| `reviewed` | `api-test local` |
+| `tested-local` | `commit-draft` until the ticket's commit exists, then `api-test dev` |
+| `tested-dev` | `api-test qa` |
+| `tested-qa` | `api-doc` |
+| `documented` | `work-log` |
+| `logged` | done |
 
 ## Paths
 - Project settings: `<repo>/.dev-flow.json`. If it is missing, stop and suggest `/tai-dev-flow:setup-project`;
@@ -15,7 +32,10 @@ Scripts: `pwsh -NoProfile -File "<plugin-root>/scripts/<name>.ps1" …` (PowerSh
 - `workspace` (chosen by the user) holds local-only work: `tickets/<KEY>/`, `API_test/<repo>/`, `cache/<repo>/`.
   `paths.tickets` and `apiTest.*` are relative to the workspace; `paths.rules`, `apiDocRules`, `commitRules` to the repo.
   No `workspace` = everything relative to the repo (older setup). Scripts resolve paths themselves.
-- Ticket folder: `ticket.md`, `questions.md`, `spec.md`, `implementation-notes.md`, `review.md`, `state.json`.
+- Placeholders used by every skill: `<tickets dir>` = workspace + `paths.tickets`; `<cache dir>` =
+  `<workspace>/cache/<repo>/`, or `<repo>/.dev-flow/cache/` without a workspace (git-ignored, never committed).
+- Ticket folder `<tickets dir>/<KEY>/`: `ticket.md`, `questions.md`, `spec.md`, `implementation-notes.md`,
+  `review.md`, `state.json`.
 
 ## state.json
 - `stage` in order: `fetched, clarified, specified, implemented, reviewed, tested-local, tested-dev, tested-qa,

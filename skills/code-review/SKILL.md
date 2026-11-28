@@ -1,19 +1,19 @@
 ---
 name: code-review
-description: Review code changes against the project's coding rules index and the ticket spec — either the current branch diff or a Bitbucket pull request — and report findings with severity, file:line and the rule section violated. Use after implement, or when the user asks to review code, review a PR, or check a diff against the rules.
+description: Review code changes against the core and project coding rules and the ticket spec — either the current branch diff or a Bitbucket pull request — and report findings with severity, file:line and the rule section violated. Use after implement, or when the user asks to review code, review a PR, or check a diff against the rules.
 argument-hint: "[<repo> <pr-id>]"
 ---
 
 # Code review
 
-Read `<plugin-root>/reference/core.md` first (`<plugin-root>` = two folders above this file; if `reference/core.md` is not there, stop: the plugin is installed incompletely).
+Read `../../reference/core.md` first (path relative to this file; stop if it is missing: the plugin is installed incompletely).
 
 ## What to review
 - **No arguments:** the current branch vs its base, plus uncommitted changes. Base = `git.baseBranch` in
   `.dev-flow.json`; if empty, `develop` if it exists, else `main` (or `master`). Diff from
   `git merge-base HEAD <base>` and say which base you used.
 - **`<repo> <pr-id>`:** run `pwsh -NoProfile -File "<plugin-root>/scripts/fetch-pr.ps1" <repo> <pr-id>`,
-  then read the saved `.diff` and comments from the cache dir (`<workspace>/cache/<repo>/`). For a GitHub repo, use
+  then read the saved `.diff` and comments from `<cache dir>`. For a GitHub repo, use
   `gh pr diff <id>` and `gh pr view <id> --comments` instead. Skip issues an existing comment already raised,
   open or resolved. Raise one again only if it was marked resolved but the problem is still in the diff, and say so.
 
@@ -35,7 +35,7 @@ Read `<plugin-root>/reference/core.md` first (`<plugin-root>` = two folders abov
 ## Output
 A table sorted by severity:
 
-| # | Severity | File:line | Rule (file §) | Problem | Suggested fix |
+| # | Severity | File:line | Rule (`core C2.2` / `<file> §2.2`) | Problem | Suggested fix |
 |---|---|---|---|---|---|
 
 Severity is one of: **Blocker** (bug, security, data loss), **Major** (rule violation with real impact), **Minor**, **Suggestion**.

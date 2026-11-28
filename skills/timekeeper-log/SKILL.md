@@ -8,7 +8,7 @@ disable-model-invocation: true
 # Timekeeper log (monthly)
 
 Read first:
-- `<plugin-root>/reference/core.md` (`<plugin-root>` = two folders above this file; if `reference/core.md` is not there, stop: the plugin is installed incompletely). Its Safety rules apply.
+- `../../reference/core.md` (path relative to this file; stop if it is missing: the plugin is installed incompletely). Its Safety rules apply.
 - `references/browser-snippets.md`: the in-page JavaScript used for SRM and Timekeeper.
 
 Personal config: `~/.dev-flow/timekeeper.json` (template `<plugin-root>/templates/timekeeper.template.json`).

@@ -6,14 +6,10 @@ argument-hint: "[<JIRA-KEY>]"
 
 # Commit draft
 
-Read `<plugin-root>/reference/core.md` first (`<plugin-root>` = two folders above this file; if `reference/core.md` is not there, stop: the plugin is installed incompletely).
+Read `../../reference/core.md` first (path relative to this file; stop if it is missing: the plugin is installed incompletely).
 
 Then read **`references/commit-instructions.md`**. These are the rules. If `paths.commitRules` is set in
 `.dev-flow.json`, read that file too. Where the two differ, the project's file wins.
-
-## Hard rule
-**Never run `git commit` or `git push`.** This applies even if the user says "commit". Committing and
-pushing are always the user's action. This skill stops after `git add` and the drafted message.
 
 ## Steps
 1. Run `git status` and `git diff`. Separate the ticket's changes from unrelated ones. Never stage:
@@ -35,9 +31,9 @@ pushing are always the user's action. This skill stops after `git add` and the d
      before the colon (`feat(orders)!: ...`, the `!` counts toward the 50 characters) and a footer
      `BREAKING CHANGE: <what consumers must change>`.
 4. If the changes mix unrelated concerns, propose splitting them into several commits, each with its own file list and message.
-5. Save the message to `<cache dir>/COMMIT_MSG-<KEY>.txt`. The cache dir (`<workspace>/cache/<repo>/`, or
-   `.dev-flow/cache/` without a workspace) is outside the repo or git-ignored, so the file is never staged.
-   Show the message in a code block, plus the command for the user to run:
+5. Save the message to `<cache dir>/COMMIT_MSG-<KEY>.txt` (core.md: outside the repo or git-ignored, so it is never
+   staged). Show the message in a code block, plus the command for the user to run, and stop there: even if the
+   user says "commit", committing and pushing are their action (core.md, Safety).
    ```
    git commit -F "<cache dir>/COMMIT_MSG-<KEY>.txt"
    ```

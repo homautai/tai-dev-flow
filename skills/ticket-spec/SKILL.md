@@ -6,7 +6,8 @@ argument-hint: "<JIRA-KEY>"
 
 # Ticket spec
 
-Read `<plugin-root>/reference/core.md` first (`<plugin-root>` = two folders above this file; if `reference/core.md` is not there, stop: the plugin is installed incompletely). Inputs: `ticket.md`, `questions.md`, the rules index, and the code explored during clarification.
+Read `../../reference/core.md` first (path relative to this file; stop if it is missing: the plugin is installed incompletely). Inputs: `ticket.md`, `questions.md`, the coding rules (core + project, see core.md), and the code explored during
+clarification.
 
 0. **Investigation (bugs, performance, unclear root cause).** If the fix depends on facts nobody knows
    yet (where the time goes, which query is slow, why a value is wrong), first propose a short
@@ -17,7 +18,8 @@ Read `<plugin-root>/reference/core.md` first (`<plugin-root>` = two folders abov
    - Every AC maps to at least one test case (TC#). Every TC states method, endpoint, input, expected
      status, expected result, and the environment(s) it runs on.
    - Include negative TCs: validation (400), not found (404), conflict (409), forbidden (403) where relevant.
-   - API URLs, verbs and response shapes follow the project's rules (`paths.rules`) and existing endpoints.
+   - API URLs, verbs and response shapes follow the coding rules (core C11.10–C11.12, then the project's rules)
+     and the existing endpoints.
    - Cite decisions as D# instead of repeating the reasoning.
    - The implementation plan names concrete layers and files, following existing patterns in the codebase.
    - **Other repos:** if part of the change lives in another repo (e.g. a database repo) or is owned by

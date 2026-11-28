@@ -6,7 +6,7 @@ argument-hint: "<JIRA-KEY>"
 
 # Ticket clarify (grill)
 
-Read `<plugin-root>/reference/core.md` first (`<plugin-root>` = two folders above this file; if `reference/core.md` is not there, stop: the plugin is installed incompletely). Inputs: `<tickets dir>/<KEY>/ticket.md` and any existing `questions.md`.
+Read `../../reference/core.md` first (path relative to this file; stop if it is missing: the plugin is installed incompletely). Inputs: `<tickets dir>/<KEY>/ticket.md` and any existing `questions.md`.
 
 ## Before asking anything: a budget of 6 tool calls, then ask
 Questions come first; code reading is only there to make the questions sharper.
@@ -23,12 +23,12 @@ Questions come first; code reading is only there to make the questions sharper.
   that is investigation: turn it into a question for the user or an `OQ`, and move on.
 - **Between questions:** at most 2 targeted lookups to check a specific answer, never a new exploration.
 
-Write what you found under "Answered by reading the code", citing `file:line`. Deeper work goes to the
+Write what you found in `questions.md` under "Answered by reading the code", citing `file:line`. Deeper work goes to the
 investigation step of `ticket-spec` and runs only with the user's OK.
 
 ## Small tickets first
 Before the first real question, judge the size from `ticket.md`. If it looks small (one script, one bug in one
-place, no API/contract change), offer **small change mode** first (dev-flow step 8): a 5-line spec and straight to
+place, no API/contract change), offer **small change mode** first (`dev-flow`, Small change mode): a 5-line spec and straight to
 implement. Ask it as the first question, with your recommendation; continue clarifying only if the user wants.
 
 ## How to ask

@@ -1,14 +1,13 @@
 ---
 name: setup-project
-description: One-time setup of the tai-dev-flow workflow in the current project — creates .dev-flow.json, personal credential and API-test config files from templates, git-ignore entries, and checks the coding rules index. Run explicitly with /tai-dev-flow:setup-project; other dev-flow skills suggest it when .dev-flow.json is missing.
+description: One-time setup of the tai-dev-flow workflow in the current project — creates .dev-flow.json, personal credential and API-test config files from templates, git-ignore entries, and checks the project's coding rules (the plugin's core rules always apply). Run explicitly with /tai-dev-flow:setup-project; other dev-flow skills suggest it when .dev-flow.json is missing.
 argument-hint: "(no arguments)"
 disable-model-invocation: true
 ---
 
 # Setup project
 
-Read `<plugin-root>/reference/core.md` and `<plugin-root>/reference/workspace.md` first
-(`<plugin-root>` = two folders above this file; if `reference/core.md` is not there, stop: the plugin is installed incompletely).
+Read `../../reference/core.md` and `../../reference/workspace.md` first (path relative to this file; stop if it is missing: the plugin is installed incompletely).
 
 Work through the checklist below in order. Ask one question at a time; propose a recommendation, but apply nothing
 the user has not confirmed.
@@ -22,7 +21,7 @@ scripts until it is there.
 ## 1. Project root
 Use the git root of the current folder. Confirm it with the user if it is not obvious.
 
-## 2. `.dev-flow.json` (committed, no secrets)
+## 2. `.dev-flow.json` (no secrets; personal by default, see step 5)
 - If it exists: show it and ask what to change.
 - Otherwise start from `<plugin-root>/templates/dev-flow.template.json` and fill it in:
   - Jira site URL and Bitbucket workspace. Infer them from `git remote -v`, existing scripts or docs when you can.
@@ -47,6 +46,8 @@ Use the git root of the current folder. Confirm it with the user if it is not ob
   - **Local testing (`testing`):** who starts the database and app (the user, or the agent with which commands),
     what must be running before tests (`prerequisites`), and the unit-test command. The agent never
     creates databases, so do not ask about that.
+  - Languages (`language.*`): English by default. Ask whether the user wants another language for the conversation
+    and the work notes (questions, spec, test logs). API docs, code and commit messages stay in English.
   - Optional overrides: does the project have its own API-doc or commit rules? If so, set
     `paths.apiDocRules` / `paths.commitRules`. Otherwise leave them empty, and the plugin defaults apply.
 

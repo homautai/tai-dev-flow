@@ -1,12 +1,12 @@
 ---
 name: implement
-description: Implement an approved ticket spec following the project's own coding rules — tests first where the project has a test project, build and run tests, record files changed and deviations in implementation-notes.md, then hand over to code-review. Use when the user says implement / code / work on the ticket after the spec is approved.
+description: Implement an approved ticket spec following the core coding rules plus the project's own rules — tests first where the project has a test project, build and run tests, record files changed and deviations in implementation-notes.md, then hand over to code-review. Use when the user asks to implement or code a ticket whose spec is approved (state.json.specApproved); for a ticket without an approved spec, use ticket-fetch / ticket-spec first.
 argument-hint: "<JIRA-KEY>"
 ---
 
 # Implement
 
-Read `<plugin-root>/reference/core.md` first (`<plugin-root>` = two folders above this file; if `reference/core.md` is not there, stop: the plugin is installed incompletely), and `<plugin-root>/reference/testing.md` before running tests.
+Read `../../reference/core.md` first (path relative to this file; stop if it is missing: the plugin is installed incompletely), and `<plugin-root>/reference/testing.md` before running tests.
 
 ## Preconditions
 - `spec.md` exists and `state.json.specApproved` is `true`. If not, stop and offer `ticket-spec`.
@@ -16,7 +16,7 @@ Read `<plugin-root>/reference/core.md` first (`<plugin-root>` = two folders abov
      whole project set).
   Project rules override core Default rules, never core [Must] rules. `paths.rules` empty: work with the core
   alone and say so once. `paths.rules` set but its file or a listed file missing: **stop**, name what is missing
-  and offer `setup-project` step 6.
+  and offer `setup-project` (Coding rules).
 - Check the working tree (`git status`). If it has unrelated changes, ask before touching anything.
   Suggest the branch from `state.json.branch`, but create or switch branches only with the user's OK.
 
