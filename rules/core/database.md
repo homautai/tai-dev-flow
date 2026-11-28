@@ -39,4 +39,18 @@ script to the user and list what must run on each environment in `implementation
 
 ## C5.6 Transactions for Multi-Step Writes
 Writes that must succeed or fail together run in one transaction, committed and rolled back with the async APIs
-(C2.3). Do not leave half-written data when a later step fails.
+(C2.3). Do not leave half-written data when a later step fails. One `SaveChangesAsync` is already a transaction;
+several of them, or EF Core mixed with Dapper on the same connection, need an explicit one.
+
+If the context uses a retrying execution strategy (`EnableRetryOnFailure`), wrap the whole transaction in the
+strategy, otherwise EF Core throws `InvalidOperationException`:
+
+```csharp
+var strategy = _dbContext.Database.CreateExecutionStrategy();
+await strategy.ExecuteAsync(async () =>
+{
+    await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+    // ... several SaveChangesAsync / Dapper calls ...
+    await transaction.CommitAsync(cancellationToken);
+});
+```

@@ -6,6 +6,10 @@ globs: "**/*.cs"
 ## C2.1 Null Handling
 - Null-check results from repository queries, external service calls (HTTP, gRPC) and JSON deserialization.
 - **Never use the null-forgiving operator `!`** to silence a nullable warning. Add an explicit guard.
+- Non-nullable properties set by a framework use `required` (C# 11+). `= null!` is accepted only for EF Core
+  navigation properties, where constructor binding is not possible.
+- These rules assume nullable reference types are on (`<Nullable>enable</Nullable>`). Where a project has them off,
+  null-check the same results anyway.
 - Wrap JSON deserialization in `try/catch (JsonException)` when processing many items: one bad row must not stop
   the whole run.
 
@@ -33,6 +37,7 @@ var statusId = values.First().Id;
 - Use the async variant throughout (`OpenAsync`, `CommitAsync`, `RollbackAsync`, `CloseAsync`). Do not mix sync and
   async calls for the same kind of operation in one service.
 - Never block on async code with `.Result`, `.Wait()` or `.GetAwaiter().GetResult()`.
+- No `async void`, except event handlers: exceptions from it cannot be caught and crash the process.
 
 ## C2.4 Method Parameters Must Be Used
 Every parameter a method receives is used. This matters most for ids and filters passed on to a query or stored
@@ -75,3 +80,29 @@ order.ProductName = product.Name;
 ```
 If the field is already part of a shipped request contract, keep accepting it (and ignore it) unless the user
 explicitly asks to change the contract.
+
+## C2.9 Cancellation
+- Async methods that do I/O accept a `CancellationToken cancellationToken` as their last parameter and pass it to
+  every call that accepts one (CA2016): EF Core, Dapper `CommandDefinition`, `HttpClient`, other services.
+- Controller actions take a `CancellationToken cancellationToken` parameter; ASP.NET Core cancels it when the
+  client disconnects.
+- Pass `CancellationToken.None` explicitly only for work that must finish anyway (e.g. writing an audit record).
+
+## C2.10 Exception Handling
+- Catch only exceptions you can handle. Never catch `Exception` and swallow it: log and rethrow, or let the global
+  exception handler deal with it.
+- Rethrow with `throw;`, never `throw ex;`, which loses the stack trace (CA2200).
+- To add context, wrap: `throw new InvalidOperationException("Import of file X failed", ex);`.
+- For cancellation, catch `OperationCanceledException` (the base of `TaskCanceledException`).
+
+```csharp
+// ❌ WRONG — swallows the error and resets the stack trace
+catch (Exception ex) { _logger.LogError(ex.Message); }
+catch (SqlException ex) { throw ex; }
+
+// ✅ CORRECT
+catch (SqlException ex) when (ex.Number == 2627)
+{
+    throw new DuplicateOrderException(command.OrderNumber, ex);
+}
+```

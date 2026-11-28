@@ -14,7 +14,11 @@ globs: "**/*.cs"
 | Private field | `_camelCase` | `private string _name;` |
 | Local variable, parameter | camelCase | `int itemCount` |
 | Constant | PascalCase | `public const string ShippingType = "..."` |
-| Enum | PascalCase, singular | `public enum Direction { North, East }` |
+| Enum | PascalCase; singular, plural for `[Flags]` (C10.6) | `public enum Direction { North, East }` |
+| Type parameter | `T`, or descriptive with `T` prefix | `TEntity`, `TKey` |
+| Primary constructor parameter | camelCase in a class/struct, PascalCase in a record | `class OrderService(IOrderRepository orderRepository)` |
+| Local function | PascalCase | `static int CountItems() => ...` |
+| Attribute class | ends with `Attribute` | `AuditableAttribute` |
 
 ## C10.2 Async Suffix
 Every `async` method ends with `Async`.
@@ -23,6 +27,9 @@ Every `async` method ends with `Async`.
 // ❌ public async Task<string> GetData() { ... }
 // ✅ public async Task<string> GetDataAsync() { ... }
 ```
+ASP.NET Core trims `Async` from controller action names by default (`SuppressAsyncSuffixInActionNames = true`).
+When an action is referenced by name (`CreatedAtAction(nameof(GetByIdAsync), …)`, `Url.Action`), give it
+`[ActionName("GetById")]` or use the trimmed name, otherwise the route is not found.
 
 ## C10.3 Boolean Prefix
 Boolean names start with `Is`, `Has`, `Can`, `Should`, `Was` or `Any`.
@@ -47,11 +54,13 @@ The `_` prefix is for private fields only.
 // ✅ int counter; string name; bool isActive;
 ```
 
-## C10.6 Enum Names Without `Enum` / `Flag` / `Flags` Suffix
+## C10.6 Enum Names
+- A non-flags enum has a singular name; a `[Flags]` enum has a plural name.
+- No `Enum`, `Flag` or `Flags` suffix, and no prefix on the values.
 
 ```csharp
-// ❌ public enum CoinEnum { ... }
-// ✅ public enum Coin { ... }
+// ❌ public enum CoinEnum { ... }       [Flags] public enum PermissionFlags { ... }
+// ✅ public enum Coin { ... }           [Flags] public enum Permissions { None = 0, Read = 1, Write = 2 }
 ```
 
 ## C10.7 No Names That Differ Only in Case

@@ -6,9 +6,13 @@ globs: "**/*.cs"
 ## C4.1 Time in UTC
 Use `DateTime.UtcNow` (or `DateTimeOffset.UtcNow`), never `DateTime.Now`. Store and compare in UTC; convert to the
 user's or tenant's local time only for display and export file names.
+New code whose logic depends on the current time takes a `TimeProvider` (.NET 8+) and calls `GetUtcNow()`, so tests
+can control time (`FakeTimeProvider`). Register `TimeProvider.System` in DI.
 
 ## C4.2 Logging
 - Use the injected `ILogger` (`_logger`), not a static logger (`Log.`).
+- The message template is a constant with named placeholders. Never build it with `$"..."` or `+` (CA2254):
+  that breaks structured logging and search.
 - Pass the exception as the **first** argument of `LogError` / `LogWarning`, not inside the message.
 - The log prefix names the method it is in. Copy-pasted prefixes make logs misleading.
 - Message templates have balanced braces and parentheses and log the right id.
@@ -19,7 +23,12 @@ user's or tenant's local time only for display and export file names.
 
 // ❌ _logger.LogInformation("Start (OrderId: {OrderId}", id);   // missing )
 // ✅ _logger.LogInformation("Start (OrderId: {OrderId})", id);
+
+// ❌ _logger.LogInformation($"Order {orderId} created");          // interpolated template
+// ✅ _logger.LogInformation("Order {OrderId} created", orderId);
 ```
+On hot paths, prefer source-generated `[LoggerMessage]` methods: no boxing or allocations, and the compiler checks
+the template.
 
 ## C4.3 Access Modifiers
 Methods used only inside the class are `private`. Do not expose internal helpers as `public` without a reason.

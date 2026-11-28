@@ -39,24 +39,52 @@ await Task.Delay(delayMs); // give the downstream endpoint time to recover
 Dictionaries and lists initialised with constant values are `private static readonly`, not instance fields.
 
 ```csharp
-// ❌ private readonly Dictionary<string, string> FieldMappings = new() { ... };
-// ✅ private static readonly Dictionary<string, string> FieldMappings = new() { ... };
+// ❌ private readonly Dictionary<string, string> _fieldMappings = new() { ... };
+// ✅ private static readonly Dictionary<string, string> _fieldMappings = new() { ... };
 ```
 
-## C3.5 Materialise IEnumerable Before Multiple Uses
-Dapper's `QueryAsync` returns `IEnumerable<T>`. Calling `.Count()` and then `.Select()` enumerates it twice. Call
-`.ToList()` right after receiving the result.
+## C3.5 Materialise a Lazy IEnumerable Before Multiple Uses
+A lazy `IEnumerable<T>` runs its work again on every enumeration (CA1851): LINQ queries, `yield` iterators, EF Core
+after `AsEnumerable()`, Dapper with `buffered: false`. Materialise it once with `.ToList()` before using it twice.
+Dapper's default `Query`/`QueryAsync` is already buffered: use `.AsList()` to get the list without copying it.
 
 ```csharp
-// ❌ WRONG — enumerated twice
-var data = await db.QueryAsync<OrderRow>(...);
-if (data.Count() == 0) throw ...;
+// ❌ WRONG — the filter runs twice
+var active = orders.Where(o => o.IsActive);
+if (!active.Any()) return;
+var ids = active.Select(o => o.Id).ToList();
 
 // ✅ CORRECT
-var data = (await db.QueryAsync<OrderRow>(...)).ToList();
-if (!data.Any()) throw ...;
+var active = orders.Where(o => o.IsActive).ToList();
+if (active.Count == 0) return;
+var ids = active.Select(o => o.Id).ToList();
 ```
 
 ## C3.6 Paged Lists
 List and search endpoints whose result can grow are paged (page/limit or equivalent) and return the project's paged
 envelope. Never return an unbounded result set.
+
+## C3.7 Reuse HttpClient
+Never create an `HttpClient` per call (`new HttpClient()` in a method or a `using` block): it exhausts sockets and
+ignores DNS changes. Use `IHttpClientFactory` with typed or named clients, or one long-lived client whose
+`SocketsHttpHandler.PooledConnectionLifetime` is set.
+
+```csharp
+// ✅ registration
+builder.Services.AddHttpClient<IPricingClient, PricingClient>((services, client) =>
+{
+    var options = services.GetRequiredService<IOptions<PricingOptions>>().Value;   // C9.4
+    client.BaseAddress = new Uri(options.BaseUrl);
+});
+```
+
+## C3.8 Read-Only EF Core Queries
+Queries whose entities are not updated use `AsNoTracking()`, or project with `Select` into a DTO, so EF Core does not
+set up change tracking.
+
+```csharp
+var orders = await _dbContext.Orders
+    .AsNoTracking()
+    .Where(o => o.TenantId == tenantId)
+    .ToListAsync(cancellationToken);
+```

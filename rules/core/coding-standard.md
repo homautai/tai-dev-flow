@@ -9,9 +9,9 @@ globs: "**/*.cs"
 // ✅ public class DataProcessor { }
 ```
 
-## C11.2 C# Aliases
-Use `string`, `int`, `bool` for declarations, not `String`, `Int32`, `Boolean`. Exception: a call to a static member
-uses the .NET type name (`Int32.Parse`, `String.Join`).
+## C11.2 Language Keywords for Types
+Use the language keywords (`string`, `int`, `bool`) instead of the runtime type names (`String`, `Int32`, `Boolean`)
+everywhere, including static member access: `int.Parse`, `string.Join`, `string.IsNullOrEmpty` (IDE0049 default).
 
 ## C11.3 `var` for Local Variables
 Use `var` for every local declared with an initializer. A local declared without one uses its explicit type.

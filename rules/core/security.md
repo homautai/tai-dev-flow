@@ -3,7 +3,7 @@ description: Core security — authorization, tenant isolation, SQL and CSV inje
 globs: "**/*.cs"
 ---
 
-All rules in this file are **[Must]**: a project may add to them, never relax them.
+Rules marked **[Must]** may be extended by a project, never relaxed.
 
 ## C1.1 Authorization on Every Endpoint [Must]
 - Every new controller action carries explicit authorization that matches the rest of its controller (policy,
@@ -30,16 +30,40 @@ _repository.Orders.FindByCondition(o => o.Id == request.OrderId && o.TenantId ==
   (table, column, sort field) come from an allow-list, never straight from the request.
 
 ## C1.4 CSV and Spreadsheet Injection [Must]
-When writing CSV or Excel exports: double internal quotes, quote values that contain `,`, `"` or a line break, and
-neutralise values starting with `=`, `+`, `-` or `@` (e.g. prefix `'`) so a spreadsheet does not run them as formulas.
+When writing CSV or Excel exports (OWASP):
+- A value starting with `=`, `+`, `-`, `@`, tab, carriage return or line feed, or the full-width `＝ ＋ － ＠`, gets a
+  `'` prefix so a spreadsheet does not run it as a formula.
+- Every field is wrapped in double quotes, and any `"` inside it is doubled.
 
 ```csharp
-if (value.Contains("\"")) value = value.Replace("\"", "\"\"");
-if (value.Contains(",") || value.Contains("\"") || value.Contains("\n") || value.Contains("\r"))
-    value = $"\"{value}\"";
+private static readonly char[] _formulaStartCharacters = { '=', '+', '-', '@', '\t', '\r', '\n', '＝', '＋', '－', '＠' };
+
+private static string ToCsvField(string value)
+{
+    if (value.Length > 0 && Array.IndexOf(_formulaStartCharacters, value[0]) >= 0)
+    {
+        value = "'" + value;
+    }
+
+    return "\"" + value.Replace("\"", "\"\"") + "\"";
+}
 ```
 
 ## C1.5 No Secrets in Code, Logs or Committed Config [Must]
 Credentials for shared or production environments (connection strings with passwords, API keys, tokens, client
 secrets) live in user secrets, environment variables or a vault. Never in source code, committed `appsettings*.json`,
 log messages or exception messages. Never log tokens or `Authorization` headers.
+
+## C1.6 Secure by Default
+The app sets a fallback authorization policy, so an endpoint someone forgets to annotate still requires an
+authenticated user. Public endpoints opt out with `[AllowAnonymous]` (C1.1).
+
+```csharp
+builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+});
+```
+If the project does not have it yet, propose it as a separate change; do not add it inside an unrelated ticket.
