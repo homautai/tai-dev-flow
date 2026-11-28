@@ -17,7 +17,8 @@ Example only — names and places are the user's choice:
 | What | Where | Committed? |
 |---|---|---|
 | Project settings (no secrets) | `<repo>/.dev-flow.json` | personal by default (`.git/info/exclude`); commit only if the team adopts the plugin |
-| Coding rules / rule overrides | `paths.rules`, `apiDocRules`, `commitRules` (relative to the repo) | yes: inside the repo, so every dev has them |
+| Core coding rules | `<plugin-root>/rules/core/` | in the plugin |
+| Project coding rules / rule overrides | `paths.rules`, `apiDocRules`, `commitRules` (relative to the repo) | yes: inside the repo, so every dev has them |
 | Ticket folders | `<workspace>/<paths.tickets>/<KEY>/` | never |
 | API test config, logs, FE API doc | `<workspace>/<apiTest.*>` | never |
 | Raw responses | `<workspace>/cache/<repo>/` | never |

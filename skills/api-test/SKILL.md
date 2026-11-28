@@ -67,8 +67,8 @@ Append to `apiTest.logFiles.<env>`. If the file does not exist, create it from
 - trimmed error bodies
 - a conclusion per test, and an overall conclusion per run
 
-Use the labels of `language.workNotes`. For `vi`: Kết quả / Ghi chú / Kết luận. For `en`: Result / Notes /
-Conclusion. If the log file already exists, follow the labels it already uses.
+Labels: Result / Notes / Conclusion, translated when `language.workNotes` is not English. If the log file
+already exists, follow the labels it already uses.
 
 Never write tokens or Authorization headers. Anonymise personal data if it is real customer data.
 

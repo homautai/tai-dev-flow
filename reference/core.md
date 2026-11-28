@@ -1,7 +1,7 @@
 # tai-dev-flow — core rules (read by every skill)
 
 `<plugin-root>` = the folder holding `.claude-plugin/` (two levels above any `skills/<name>/SKILL.md`).
-It must contain `reference/`, `templates/` and `scripts/`. If a skill was installed on its own (no such folder two
+It must contain `reference/`, `rules/`, `templates/` and `scripts/`. If a skill was installed on its own (no such folder two
 levels up), stop and tell the user the plugin is installed incompletely. Never continue without these rules.
 Scripts: `pwsh -NoProfile -File "<plugin-root>/scripts/<name>.ps1" …` (PowerShell 7), run from the repo root.
 
@@ -43,6 +43,12 @@ Scripts: `pwsh -NoProfile -File "<plugin-root>/scripts/<name>.ps1" …` (PowerSh
 - **Shared environments** (`apiTest.sharedEnvironmentsNeedConfirmation`, default dev/qa): GET is free; POST/PUT/PATCH/
   DELETE need one OK for the planned batch; record created ids.
 - Report tests honestly: PASS / FAIL / PARTIAL (what is missing) / NOT RUN (why).
+
+## Coding rules
+Two layers, both read in full by `implement` and `code-review`:
+1. **Core** (ships with the plugin, applies in every project): `<plugin-root>/rules/core/rule.md` and every file it lists.
+2. **Project** (`paths.rules` and every file it lists): adds to the core and adapts it to the codebase.
+Project rules override core **Default** rules, never core **[Must]** rules. Details in the core index.
 
 ## Reading code
 Search only inside the current repo with `git grep -n "<pattern>" -- <path>` (or `rg`); exclude `bin/ obj/

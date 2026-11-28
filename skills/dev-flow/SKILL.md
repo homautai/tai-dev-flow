@@ -37,4 +37,4 @@ Read `<plugin-root>/reference/core.md` first (`<plugin-root>` = two folders abov
 8. **Small change mode:** for a small fix the user may skip clarify/spec: write a 5-line `spec.md` (problem, fix,
    test cases). With their OK, set `> Status: APPROVED (small change, <date>)` in it, and `specApproved: true` and
    stage `specified` in `state.json` (otherwise `implement` refuses to start), then continue from `implement`.
-9. **Time / tracking questions** ("bao lâu", "tắt tracking", "plugin log"): follow `<plugin-root>/reference/tracking.md`.
+9. **Time / tracking questions** ("how long did it take", "turn tracking off", "plugin log"): follow `<plugin-root>/reference/tracking.md`.

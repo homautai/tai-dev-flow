@@ -1,4 +1,4 @@
-<!-- Labels follow language.workNotes. vi: Kết quả / Ghi chú / Kết luận. en: Result / Notes / Conclusion. -->
+<!-- Labels: Result / Notes / Conclusion, translated when language.workNotes is not English. -->
 ## {{YYYY-MM-DD}} — {{KEY}} ({{context: e.g. "self test after implement", "retest after deploy"}})
 
 ### Test — {{METHOD}} {{path}} ({{purpose / TC id}})

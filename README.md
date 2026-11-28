@@ -27,8 +27,8 @@ work-log           ⏸
 | 1 | ticket-fetch | Pulls the Jira ticket (description, AC, comments, links) | `tickets/KEY/ticket.md`, `state.json` | – |
 | 2 | ticket-clarify | Asks one question at a time (with a recommended answer) until every decision is made; offers small change mode for tiny tickets | `tickets/KEY/questions.md` (D# decisions, OQ# open questions) | Your answers |
 | 3 | ticket-spec | Investigates the code (with your OK), writes scope, AC, API contract, DB changes, plan, numbered test cases | `tickets/KEY/spec.md` | ⏸ Approve the spec |
-| 4 | implement | Codes the approved spec with the project's rules, tests first where possible, builds and runs tests; never commits | Code changes, `tickets/KEY/implementation-notes.md` | – |
-| 5 | code-review | Reviews the diff against the project rules and the spec, by severity with file:line | `tickets/KEY/review.md` | ⏸ Choose which findings to fix |
+| 4 | implement | Codes the approved spec with the core + project rules, tests first where possible, builds and runs tests; never commits | Code changes, `tickets/KEY/implementation-notes.md` | – |
+| 5 | code-review | Reviews the diff against the core + project rules and the spec, by severity with file:line | `tickets/KEY/review.md` | ⏸ Choose which findings to fix |
 | 6 | api-test local | Runs the spec's test cases against your local API (or records your own results if you test yourself) | API test log (local), `API_test/<repo>/` | – |
 | 7 | commit-draft | Stages the ticket's files and drafts a Conventional Commits message | Staged files + message | ⏸ You commit, push, deploy |
 | 8 | api-test dev | Same test cases on dev; writes on shared data need one OK per batch | API test log (dev) | OK for write batches |
@@ -47,7 +47,7 @@ Paths are inside your workspace. Steps that don't apply are skipped (e.g. no API
 | ticket-fetch | `/tai-dev-flow:ticket-fetch PROJ-123` | Jira ticket → `<workspace>/tickets/PROJ-123/ticket.md` |
 | ticket-clarify | `/tai-dev-flow:ticket-clarify PROJ-123` | Asks you questions one at a time → `questions.md` (D# decisions, OQ# open questions) |
 | ticket-spec | `/tai-dev-flow:ticket-spec PROJ-123` | `spec.md`: scope, AC, API contract, DB, plan, test cases (TC#) — needs your approval |
-| implement | `/tai-dev-flow:implement PROJ-123` | Codes the approved spec using the **project's** rules, tests first where possible |
+| implement | `/tai-dev-flow:implement PROJ-123` | Codes the approved spec using the core rules + the **project's** rules, tests first where possible |
 | code-review | `/tai-dev-flow:code-review` or `... my-api 123` | Reviews the branch diff or a Bitbucket PR against the rules and the spec |
 | api-test | `/tai-dev-flow:api-test dev PROJ-123` | Runs the spec's test cases against real APIs, appends to `API-Test-Log_<env>.md` |
 | commit-draft | `/tai-dev-flow:commit-draft PROJ-123` | Stages the files and drafts a Conventional Commits message — never commits or pushes |
@@ -81,13 +81,14 @@ Each developer installs the plugin and runs `/tai-dev-flow:setup-project` once p
 
 | Shared: inside the repo, committed | Personal: never committed |
 |---|---|
-| Coding rules (`paths.rules` and the files it lists): every dev's `implement` and `code-review` read them | `~/.dev-flow/credentials.json` (Jira / Bitbucket API tokens) |
+| Project coding rules (`paths.rules` and the files it lists), read on top of the plugin's core rules | `~/.dev-flow/credentials.json` (Jira / Bitbucket API tokens) |
 | A line in `CLAUDE.md` / `AGENTS.md` pointing at the rules, for agents without the plugin | `config_swagger.json` (API URLs, bearer tokens) |
 | Optional: `.dev-flow.json`, once the whole team uses the plugin | The workspace (tickets, API test logs, cache) |
 
-- **Coding rules must live in the repo.** Rules kept outside the repos (e.g. a `.claude/rules/` in a parent folder)
-  exist on one machine only. `setup-project` warns about it, and `implement` / `code-review` stop when the rules file
-  or a file it lists is missing.
+- **Core rules come with the plugin**, so every dev gets the same baseline in every project.
+- **Project rules must live in the repo.** Rules kept outside the repos (e.g. a `.claude/rules/` in a parent folder)
+  exist on one machine only. `setup-project` warns about it, and `implement` / `code-review` stop when a configured
+  project rules file, or a file it lists, is missing.
 - **New developer:** GitHub read access to this plugin repo and `gh auth login` · `pwsh` · install the plugin ·
   Jira and Bitbucket API tokens in `~/.dev-flow/credentials.json` · `/tai-dev-flow:setup-project` in each repo ·
   then `/tai-dev-flow:dev-flow <KEY>`.
@@ -107,16 +108,19 @@ your turns, writing `<workspace>/tickets/KEY/timing.json`. Nothing to call by ha
 pwsh -File <plugin>/scripts/tracking.ps1 off            # all projects, for you
 pwsh -File <plugin>/scripts/tracking.ps1 off -Project   # this project only
 ```
-Or just ask Claude: "tắt tracking". Hooks need PowerShell 7 (`pwsh`).
+Or just ask Claude to turn tracking off. Hooks need PowerShell 7 (`pwsh`).
 
 ## Built-in rules
 
 | Rule | File | Project override (`.dev-flow.json`) |
 |---|---|---|
+| Coding rules (core baseline, every project) | `rules/core/rule.md` + the files it lists | `paths.rules` adds project rules on top |
 | API documentation | `skills/api-doc/references/api-documentation.md` | `paths.apiDocRules` |
 | Commit messages (Conventional Commits, English, never commit/push) | `skills/commit-draft/references/commit-instructions.md` | `paths.commitRules` |
 
-Coding rules are **not** in the plugin — they belong to each project (`paths.rules`).
+Core coding rules are the minimum every project follows. A project's own rules (`paths.rules`) add to them and may
+override a core **Default** rule; core **[Must]** rules (security, user-run database changes, proto compatibility)
+are never relaxed. Rule IDs: `C1.1` … in the core, `§1.1` … in project rules.
 
 ## Workspace (local-only, outside the repos)
 
@@ -181,6 +185,7 @@ Tokens are never printed, logged or sent to the chat.
 ```
 .claude-plugin/   plugin.json, marketplace.json
 skills/<name>/    SKILL.md for each step
+rules/core/       core coding rules (baseline for every project)
 scripts/          PowerShell scripts (+ lib/)
 templates/        project/personal config templates and document templates
 reference/        core.md (read by every skill) + workspace.md, testing.md, tracking.md (read on demand)

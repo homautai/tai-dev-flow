@@ -18,10 +18,12 @@ Read `<plugin-root>/reference/core.md` first (`<plugin-root>` = two folders abov
   open or resolved. Raise one again only if it was marked resolved but the problem is still in the diff, and say so.
 
 ## How
-1. Load the rules entry file and **every** file it lists. Treat them as the checklist, section by section.
-   Do not skip a file because its name sounds unrelated. If the rules are missing (empty `paths.rules`, or a file
-   not found), stop and say what is missing. Review without them only if the user explicitly asks, and title the
-   result "no project rules".
+1. Load the core rules (`<plugin-root>/rules/core/rule.md` and every file it lists), then the project's rules
+   (`paths.rules` and every file it lists). Treat them as one checklist, section by section, and cite findings as
+   `core C2.2` or `<project file> §2.2`. Do not skip a file because its name sounds unrelated. Project rules
+   override core Default rules, never [Must]. `paths.rules` empty: review against the core alone and say so.
+   `paths.rules` set but a file missing: stop and say what is missing; continue with the core alone only if the
+   user explicitly asks, and say so in the result.
 2. If a ticket workspace exists for this change, also check:
    - spec conformance: every AC and TC is covered, the API contract matches, nothing out of scope slipped in
    - `implementation-notes.md` deviations are justified

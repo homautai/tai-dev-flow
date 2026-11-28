@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Implement an approved ticket spec following the project's own coding rules — tests first where the project has a test project, build and run tests, record files changed and deviations in implementation-notes.md, then hand over to code-review. Use when the user says implement / code / làm ticket after the spec is approved.
+description: Implement an approved ticket spec following the project's own coding rules — tests first where the project has a test project, build and run tests, record files changed and deviations in implementation-notes.md, then hand over to code-review. Use when the user says implement / code / work on the ticket after the spec is approved.
 argument-hint: "<JIRA-KEY>"
 ---
 
@@ -10,10 +10,13 @@ Read `<plugin-root>/reference/core.md` first (`<plugin-root>` = two folders abov
 
 ## Preconditions
 - `spec.md` exists and `state.json.specApproved` is `true`. If not, stop and offer `ticket-spec`.
-- Load the rules: the `paths.rules` entry file **and every file it lists, in full** (an entry file that lists no
-  other file is the whole rule set). The rules belong to the project, not to this plugin.
-  If `paths.rules` is empty, its file is missing, or a file it lists is missing: **stop**, name what is missing and
-  offer `setup-project` step 6. Never write code without the project's rules.
+- Load the rules, **every file in full** (core.md, Coding rules):
+  1. core: `<plugin-root>/rules/core/rule.md` and every file it lists;
+  2. project: the `paths.rules` entry file and every file it lists (an entry file that lists no other file is the
+     whole project set).
+  Project rules override core Default rules, never core [Must] rules. `paths.rules` empty: work with the core
+  alone and say so once. `paths.rules` set but its file or a listed file missing: **stop**, name what is missing
+  and offer `setup-project` step 6.
 - Check the working tree (`git status`). If it has unrelated changes, ask before touching anything.
   Suggest the branch from `state.json.branch`, but create or switch branches only with the user's OK.
 

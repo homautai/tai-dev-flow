@@ -12,4 +12,5 @@
 -
 
 ## Rules self-check
-- [ ] Every file in the rules index was applied (list any rule deliberately not followed and why)
+- [ ] Core rules (`rules/core/`) and every project rules file were applied (list any rule deliberately not followed and why)
+- [ ] Project rules that override a core Default rule: (none / list them)

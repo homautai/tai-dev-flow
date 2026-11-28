@@ -38,8 +38,8 @@
     ]
   },
   "language": {
-    "conversation": "vi",
-    "workNotes": "vi",
+    "conversation": "en",
+    "workNotes": "en",
     "apiDoc": "en"
   },
   "tests": {

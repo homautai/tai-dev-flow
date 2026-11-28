@@ -96,6 +96,9 @@ If a secret file is **already tracked** (`git ls-files` shows it), warn the user
 `git rm --cached` it **and rotate the secrets**, because they are in git history.
 
 ## 6. Coding rules
+- The plugin's core rules (`<plugin-root>/rules/core/`) apply in every project. Project rules only hold what is
+  specific to this codebase or differs from the core (a project rule overrides a core Default rule, never a
+  [Must] one). Do not copy the core into the project.
 - If the rules entry file exists, list the files it references and confirm they all exist.
 - **Shared with the team?** Every dev who uses the plugin needs the same rules, so the entry file and every file it
   lists must be inside this repo and tracked by git (`git ls-files -- <path>`). If one points outside the repo
@@ -105,8 +108,9 @@ If a secret file is **already tracked** (`git ls-files` shows it), warn the user
      `.claude/rules/rule.md`, and suggest one line in `CLAUDE.md` / `AGENTS.md` pointing at it, so agents without
      the plugin follow the rules too. The user commits this on its own branch, not inside a ticket's commit.
   Avoid two copies that can drift: once the repo has the rules, removing the old copy is the user's call.
-- If there are none, offer to draft a rules index from the codebase's existing conventions, marked as
-  DRAFT for the user to review. Do not invent rules the code does not follow.
+- If the project has no rules, `paths.rules` may stay empty: the core alone applies. Offer to draft project rules
+  only for conventions the codebase follows that the core does not cover, marked DRAFT for the user to review.
+  Do not invent rules the code does not follow.
 
 ## 7. Finish
 Print a checklist with ✅/❌ for each item above, and the next step: `/tai-dev-flow:dev-flow <KEY>`.

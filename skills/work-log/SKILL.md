@@ -1,6 +1,6 @@
 ---
 name: work-log
-description: Log time spent on a Jira ticket after confirming duration, start time and comment with the user. Use when the user asks to log work / logwork / ghi giờ for a ticket, or at the end of dev-flow.
+description: Log time spent on a Jira ticket after confirming duration, start time and comment with the user. Use when the user asks to log work / logwork / log time for a ticket, or at the end of dev-flow.
 argument-hint: "<JIRA-KEY> [time e.g. 2h30m] [comment]"
 disable-model-invocation: true
 ---

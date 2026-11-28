@@ -1,6 +1,6 @@
 ---
 name: ticket-clarify
-description: Interview the user about a fetched ticket until every decision needed for the spec is made — business rules, API contract, validation, auth/tenant, DB, edge cases, FE impact — recording decisions (D#) and open questions (OQ#) in questions.md. Use after ticket-fetch, when the user says "hỏi tôi", "grill", "clarify", or when a ticket is too vague to spec.
+description: Interview the user about a fetched ticket until every decision needed for the spec is made — business rules, API contract, validation, auth/tenant, DB, edge cases, FE impact — recording decisions (D#) and open questions (OQ#) in questions.md. Use after ticket-fetch, when the user says "ask me", "grill", "clarify", or when a ticket is too vague to spec.
 argument-hint: "<JIRA-KEY>"
 ---
 

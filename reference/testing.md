@@ -8,7 +8,7 @@
 - Databases: see core rules (never create/drop; scripts only with OK).
 
 ## User-verified results
-When the user says they tested something themselves ("tôi đã test xong", "verified", "all good"):
+When the user says they tested something themselves ("I tested it", "verified", "all good"):
 1. Ask once, only for what is missing: environment, which cases (or "all"), per-case result if not all PASS, and
    whether it was on the current code (after `codeChangedAt`). Accept short answers.
 2. Do not re-run those cases; do not mark more than the user confirmed.
