@@ -7,11 +7,12 @@ argument-hint: "<JIRA-KEY>"
 # API doc for FE
 
 Read first:
-- `<plugin-root>/reference/core.md`
+- `<plugin-root>/reference/core.md` (`<plugin-root>` = two folders above this file; if `reference/core.md` is not there, stop: the plugin is installed incompletely)
 - **`references/api-documentation.md`**. These are the rules (§1–§6). This file only describes the steps.
   If `paths.apiDocRules` is set in `.dev-flow.json`, read that file too. Where the two differ, the project's file wins.
 
 An API comment is a **deliverable of the ticket** (§1). A ticket that adds or changes an endpoint is not done until this is written.
+A ticket that changes no endpoint skips this stage (core.md, stages that do not apply).
 
 ## Preconditions (§4)
 - Every endpoint must have a logged self-test in the API test logs. If one is missing, run `api-test` and log it **before** drafting, not after.
@@ -36,7 +37,8 @@ An API comment is a **deliverable of the ticket** (§1). A ticket that adds or c
 5. Where to write (§6): append to `apiTest.apiDocFile` under `## <KEY> — <title>`.
    - If the ticket's contract was revised later, add a **dated sub-entry**. Do not rewrite history.
    - Flag a breaking change explicitly.
-6. Self-check against the §2 list before finishing. Every endpoint must have all six parts.
+6. Self-check against the §2 list before finishing: Scope and the APIs table are there, and every endpoint has all
+   five parts (method + full URL, request, response, errors, Notes for FE).
 
 ## Finish (§5)
 - This is a **draft**. Never call a Jira tool to post it, unless the user explicitly asks for that in the same turn.

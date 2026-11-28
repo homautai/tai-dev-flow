@@ -75,6 +75,23 @@ claude --plugin-dir "D:\tai-dev-flow"
 
 The skills are plain `SKILL.md` files, so they can also be used by other agents that support Agent Skills (e.g. GitHub Copilot in VS Code).
 
+## Using it in a team
+
+Each developer installs the plugin and runs `/tai-dev-flow:setup-project` once per repo.
+
+| Shared: inside the repo, committed | Personal: never committed |
+|---|---|
+| Coding rules (`paths.rules` and the files it lists): every dev's `implement` and `code-review` read them | `~/.dev-flow/credentials.json` (Jira / Bitbucket API tokens) |
+| A line in `CLAUDE.md` / `AGENTS.md` pointing at the rules, for agents without the plugin | `config_swagger.json` (API URLs, bearer tokens) |
+| Optional: `.dev-flow.json`, once the whole team uses the plugin | The workspace (tickets, API test logs, cache) |
+
+- **Coding rules must live in the repo.** Rules kept outside the repos (e.g. a `.claude/rules/` in a parent folder)
+  exist on one machine only. `setup-project` warns about it, and `implement` / `code-review` stop when the rules file
+  or a file it lists is missing.
+- **New developer:** GitHub read access to this plugin repo and `gh auth login` · `pwsh` · install the plugin ·
+  Jira and Bitbucket API tokens in `~/.dev-flow/credentials.json` · `/tai-dev-flow:setup-project` in each repo ·
+  then `/tai-dev-flow:dev-flow <KEY>`.
+
 ## Safety hook
 
 A `PreToolUse` hook (`scripts/hooks/guard.ps1`) blocks shell commands that could wipe local-only work: any `git clean`,
@@ -117,8 +134,8 @@ Tickets, specs, API test logs and caches can live outside the repos, in a worksp
 
 | File | Contains | Commit? |
 |---|---|---|
-| `<project>/.dev-flow.json` | Jira URL, Bitbucket workspace, folders, log file names, languages | ✅ yes |
-| `<project>/.claude/rules/rule.md` (+ files it lists) | the project's coding rules | ✅ yes |
+| `<project>/.dev-flow.json` | Jira URL, Bitbucket workspace, folders, log file names, languages | personal by default (`.git/info/exclude`); commit only if the whole team adopts the plugin |
+| coding rules (`paths.rules` + files it lists) | the project's coding rules, e.g. `.claude/rules/rule.md` | ✅ yes, inside the repo |
 | `~/.dev-flow/credentials.json` | Atlassian email + Jira/Bitbucket API tokens | ❌ never |
 | `<workspace>/API_test/<repo>/config_swagger.json` | base URLs per env, bearer tokens, OAuth client, test users | ❌ never |
 | `~/.dev-flow/timekeeper.json` | Timekeeper/SRM URLs, your user id, codes, ticket sources (no tokens) | ❌ personal |

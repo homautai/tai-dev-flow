@@ -5,7 +5,9 @@
 You must strictly follow the Conventional Commits specification.
 Format: <type>(<scope>): <short description>
 
-Allowed types: feat, fix, docs, style, refactor, perf, test, chore, ci.
+Allowed types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert.
+- Breaking change: add `!` before the colon (e.g. `feat(orders)!: rename status values`) and a footer
+  `BREAKING CHANGE: <what consumers must change>`.
 - The entire commit message (subject and body) must be written in English, regardless of what
   language the rest of the conversation is in.
 - The subject line must be in the imperative mood (e.g., "add" not "added").

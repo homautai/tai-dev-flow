@@ -7,11 +7,17 @@ disable-model-invocation: true
 
 # Setup project
 
-Read `<plugin-root>/reference/core.md` and `<plugin-root>/reference/workspace.md` first (`<plugin-root>` = two folders above this file).
+Read `<plugin-root>/reference/core.md` and `<plugin-root>/reference/workspace.md` first
+(`<plugin-root>` = two folders above this file; if `reference/core.md` is not there, stop: the plugin is installed incompletely).
 
 Work through the checklist below in order. Ask one question at a time; propose a recommendation, but apply nothing
 the user has not confirmed.
 Show every file before writing it and write only after the user agrees.
+
+## 0. Tooling check (first)
+Run `pwsh -v`. Every script below needs PowerShell 7. If it is missing, tell the user how to install it
+(`winget install Microsoft.PowerShell` on Windows, `brew install powershell` on macOS) and skip the steps that run
+scripts until it is there.
 
 ## 1. Project root
 Use the git root of the current folder. Confirm it with the user if it is not obvious.
@@ -33,8 +39,11 @@ Use the git root of the current folder. Confirm it with the user if it is not ob
   - If the repo already has `docs/tickets/` or `docs/API_test/` from an older setup, offer to **move** them into the
     workspace (`mv -n`, show the list first, never overwrite), then remove their ignore lines.
   - API test log file names: keep the names the user already uses (`API-Test-Log*.md`, `API-Comments.md`).
-  - Rules entry file: find `.claude/rules/rule.md`, `CLAUDE.md`, `AGENTS.md` or similar.
+  - Rules entry file: look for `.claude/rules/rule.md`, a coding or PR review guideline (`*GUIDELINE*.md`,
+    `CONTRIBUTING.md`, `docs/**/coding*`), `CLAUDE.md` or `AGENTS.md`. Prefer a file this repo commits (step 6).
   - Build and unit-test commands: detect them from the solution or `package.json`, then confirm.
+  - Base branch for reviews (`git.baseBranch`): detect it (`git symbolic-ref refs/remotes/origin/HEAD`, or whether
+    `develop` exists), then confirm.
   - **Local testing (`testing`):** who starts the database and app (the user, or the agent with which commands),
     what must be running before tests (`prerequisites`), and the unit-test command. The agent never
     creates databases, so do not ask about that.
@@ -48,10 +57,11 @@ Check `~/.dev-flow/credentials.json` and the env vars `DEVFLOW_ATLASSIAN_EMAIL` 
   and tell the user to fill it in. Give them the link to create API tokens. **Never ask for tokens in chat.**
 - A legacy `<project>/.jira/config.json` exists: say it still works as a fallback, and offer to move it
   to the personal file so it stops living inside the project.
-- Verify by running `fetch-ticket.ps1` on a ticket key the user gives you.
+- Verify on a ticket key the user gives you, writing into the cache so no ticket folder is created:
+  `pwsh -NoProfile -File "<plugin-root>/scripts/fetch-ticket.ps1" <KEY> -OutDir "<cache dir>/setup-check"`.
 
 ## 4. Personal API test config (never committed)
-At `apiTest.configFile`. Inspect it only with `scripts/show-config.ps1`.
+At `apiTest.configFile`. Inspect it only with `<plugin-root>/scripts/show-config.ps1`.
 Each project has its own file, because URLs and login differ per project.
 - Missing: copy `<plugin-root>/templates/config_swagger.template.json`. Ask for each environment's
   **API base URL** and **UI login URL**. These are not secret. Leave `tokenFrom`/`tokenKey` empty:
@@ -87,12 +97,16 @@ If a secret file is **already tracked** (`git ls-files` shows it), warn the user
 
 ## 6. Coding rules
 - If the rules entry file exists, list the files it references and confirm they all exist.
+- **Shared with the team?** Every dev who uses the plugin needs the same rules, so the entry file and every file it
+  lists must be inside this repo and tracked by git (`git ls-files -- <path>`). If one points outside the repo
+  (e.g. `../.claude/rules/rule.md`) or is untracked, warn the user that teammates will not have it, and offer:
+  1. point `paths.rules` at a rules file the repo already commits (e.g. a PR review guideline); or
+  2. copy the rules into `<repo>/.claude/rules/` (show the list, `cp -n`, never overwrite), set `paths.rules` to
+     `.claude/rules/rule.md`, and suggest one line in `CLAUDE.md` / `AGENTS.md` pointing at it, so agents without
+     the plugin follow the rules too. The user commits this on its own branch, not inside a ticket's commit.
+  Avoid two copies that can drift: once the repo has the rules, removing the old copy is the user's call.
 - If there are none, offer to draft a rules index from the codebase's existing conventions, marked as
   DRAFT for the user to review. Do not invent rules the code does not follow.
 
-## 7. Tooling check
-Run `pwsh -v`. If it is missing, tell the user that all scripts need PowerShell 7
-(`winget install Microsoft.PowerShell` on Windows, `brew install powershell` on macOS).
-
-## 8. Finish
+## 7. Finish
 Print a checklist with ✅/❌ for each item above, and the next step: `/tai-dev-flow:dev-flow <KEY>`.

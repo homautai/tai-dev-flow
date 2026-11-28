@@ -9,10 +9,10 @@ disable-model-invocation: true
 
 This logs time on **one Jira ticket**. For a whole month in Timekeeper, use `timekeeper-log` instead.
 
-Read `<plugin-root>/reference/core.md` first (`<plugin-root>` = two folders above this file).
+Read `<plugin-root>/reference/core.md` first (`<plugin-root>` = two folders above this file; if `reference/core.md` is not there, stop: the plugin is installed incompletely).
 
 1. Collect the details:
-   - **Time:** from the argument, or ask. You may suggest the **Active** total from `stage-timer.ps1 show -Ticket <KEY>`,
+   - **Time:** from the argument, or ask. You may suggest the **Active** total from `<plugin-root>/scripts/stage-timer.ps1 show -Ticket <KEY>`,
      rounded to 15 minutes; if nothing was measured, let the user give the time. Never present an estimate as measured.
    - **Started:** default now. Accept "today 9am"-style input and convert it to Jira's format
      `yyyy-MM-ddTHH:mm:ss.000+0700` (using the user's time zone).

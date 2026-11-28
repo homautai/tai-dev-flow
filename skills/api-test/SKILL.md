@@ -6,7 +6,7 @@ argument-hint: "<local|dev|qa> [<JIRA-KEY>] [TC ids]"
 
 # API test
 
-Read `<plugin-root>/reference/core.md` first (Safety applies throughout), and `<plugin-root>/reference/testing.md` for local runs.
+Read `<plugin-root>/reference/core.md` first (`<plugin-root>` = two folders above this file; if `reference/core.md` is not there, stop: the plugin is installed incompletely). Its Safety rules apply throughout. Read `<plugin-root>/reference/testing.md` for local runs.
 
 ## Inputs
 - Environment: `local`, `dev`, `qa`, or any other target defined in the config (e.g. a second API).
@@ -74,6 +74,11 @@ Never write tokens or Authorization headers. Anonymise personal data if it is re
 
 ## User-verified cases
 Cases the user already tested are recorded as user-verified (`<plugin-root>/reference/testing.md`), not re-run.
+
+## Test data on shared environments
+After a run on a shared environment, list the records the run created (the ids recorded in the log). Propose
+deleting them as one batch, which needs the user's OK like any write. If the user wants to keep them, or there is
+no delete endpoint, write `Test data left in place: <ids>` in the log entry.
 
 ## Finish
 Report as `passed / failed / skipped per TC`. Update `state.json` with `tested.<env>` (`by: "agent"`, cases, counts)

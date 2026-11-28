@@ -6,7 +6,7 @@ argument-hint: "<JIRA-KEY>"
 
 # Ticket fetch
 
-Read `<plugin-root>/reference/core.md` first.
+Read `<plugin-root>/reference/core.md` first (`<plugin-root>` = two folders above this file; if `reference/core.md` is not there, stop: the plugin is installed incompletely).
 
 1. Normalise the key to upper case. The ticket folder is `<tickets dir>/<KEY>/` (see core: Paths).
 2. If `state.json` already exists, report the current stage and ask: refetch (keeps the other files), or
@@ -15,7 +15,7 @@ Read `<plugin-root>/reference/core.md` first.
    sections and test cases they affect.
 3. Fetch the ticket:
    - If a Jira MCP tool is connected, you may use it to get the issue (fields, description, comments,
-     subtasks, links) and write `ticket.md` in the same layout the script produces.
+     subtasks, links) and write `ticket.md` from `<plugin-root>/templates/ticket.md` (the layout the script produces).
    - Otherwise run from the project root:
      `pwsh -NoProfile -File "<plugin-root>/scripts/fetch-ticket.ps1" <KEY>` (it resolves the ticket folder itself)
    - On a credentials error, point the user to `setup-project` step 3. Do not ask for the token.

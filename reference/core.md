@@ -1,6 +1,8 @@
 # tai-dev-flow — core rules (read by every skill)
 
 `<plugin-root>` = the folder holding `.claude-plugin/` (two levels above any `skills/<name>/SKILL.md`).
+It must contain `reference/`, `templates/` and `scripts/`. If a skill was installed on its own (no such folder two
+levels up), stop and tell the user the plugin is installed incompletely. Never continue without these rules.
 Scripts: `pwsh -NoProfile -File "<plugin-root>/scripts/<name>.ps1" …` (PowerShell 7), run from the repo root.
 
 ## Pipeline and gates
@@ -21,10 +23,15 @@ Scripts: `pwsh -NoProfile -File "<plugin-root>/scripts/<name>.ps1" …` (PowerSh
   Never write or estimate times yourself, never edit `timing.json`.
 - Also: `specApproved`, `branch`, `codeChangedAt` (set it whenever you change the ticket's code),
   `tested.<env> = { at, by: "agent"|"user", passed, failed, cases, notes }` (stale if older than `codeChangedAt`).
+- **Stages that do not apply** are skipped, never faked: an environment the project or ticket does not use
+  (`apiTest.environments`, TC env columns), or API test and API doc for a ticket that adds or changes no endpoint
+  (job, migration, script, refactor). Ask the user once, record `skipped = { "<stage>": "<reason>" }` in
+  `state.json`, and move `stage` past them. Write how the change was verified instead (unit tests, a manual run)
+  in `implementation-notes.md`.
 
 ## Safety (hard rules)
 - **Secrets:** never print, log or paste tokens, passwords, client secrets or `Authorization` headers. Look at personal
-  config only through `scripts/show-config.ps1` (masks secrets). Never ask for a secret in chat; name the file/field.
+  config only through `<plugin-root>/scripts/show-config.ps1` (masks secrets). Never ask for a secret in chat; name the file/field.
   Never put secrets in ticket files, logs, docs, commits or PRs.
 - **Git:** never `git commit` / `git push`; `commit-draft` stages and drafts, the user commits. Branch changes need OK.
 - **Databases:** never create, restore, attach or drop any database (temporary included). Never run scripts against a

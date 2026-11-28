@@ -8,6 +8,10 @@
   "bitbucket": {
     "workspace": "your-workspace"
   },
+  "git": {
+    "baseBranch": "",
+    "$baseBranchHelp": "Branch that code-review diffs against, e.g. develop. Empty = develop if it exists, else main (or master)."
+  },
   "paths": {
     "tickets": "tickets",
     "rules": ".claude/rules/rule.md",

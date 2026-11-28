@@ -18,7 +18,7 @@
       "bearerToken": ""
     }
   },
-  "$loginHelp": "tokenFrom: localStorage | sessionStorage | header. tokenKey: the storage key (or a JSON key path like 'oidc.user:https://idp:client.access_token'). Leave both empty the first time: the api-test skill detects them and fills them in.",
+  "$loginHelp": "tokenFrom: localStorage | sessionStorage | header. tokenKey: the storage key, or '<storageKey>#<json.path>' when the token is inside stored JSON (e.g. 'oidc.user:https://idp:client#access_token', '@@auth0spajs@@::client::audience::scope#body.access_token'); the older '<storageKey>.<prop>' form still works. Leave both empty the first time: the api-test skill detects them and fills them in.",
   "auth": {
     "$comment": "OPTIONAL. Only for projects whose identity server allows password/client_credentials grants (used by get-token.ps1). Most SPA logins do not — leave empty and use the browser login.",
     "tokenUrl": "",

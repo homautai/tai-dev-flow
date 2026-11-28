@@ -12,26 +12,53 @@ results (keys only) before relying on field names, and note what you found in `h
 ```js
 (async () => {
   const api = 'https://srm-api.siliconstack.com.au';           // srm.api
+  const start = '2026-09-01', end = '2026-09-30';              // the period
+  const firstPage = { 1: 1, 2: 1, 3: 1 };                      // per status; raise only to continue a truncated run
   const token = localStorage.getItem('accessToken');           // srm.tokenLocalStorageKey
   if (!token) return JSON.stringify({ error: 'NOT_LOGGED_IN' });
   const h = { Authorization: 'Bearer ' + token };
-  const requests = [];
-  for (const status of [1, 2, 3]) {                            // 1 pending, 2/3 approved/processed
-    for (let page = 1; page < 50; page++) {
+  const t0 = Date.now();
+  const list = j => Array.isArray(j) ? j : (j.items || j.data || j.results || []);
+  // Dates of an item: every ISO date value except created/updated/modified stamps.
+  const days = x => Object.entries(x).filter(([k]) => !/^(created|updated|modified)/i.test(k))
+    .map(([, v]) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null)
+    .filter(Boolean).sort();
+  const overlaps = d => d[0] <= end && d[d.length - 1] >= start;
+  const requests = [], undated = [], truncated = [];
+  const byStatus = async status => {                           // 1 pending, 2/3 approved/processed
+    for (let page = firstPage[status]; page < 50; page++) {
+      if (Date.now() - t0 > 35000) { truncated.push({ status, page }); return; }
       const r = await fetch(`${api}/srm/my-requests?page=${page}&pageSize=10&status=${status}&isAscSorting=false&Sort=updatedAt`, { headers: h });
-      if (!r.ok) return JSON.stringify({ error: 'HTTP ' + r.status, status, page });
-      const j = await r.json();
-      const items = Array.isArray(j) ? j : (j.items || j.data || j.results || []);
-      if (!items.length) break;
-      requests.push(...items.map(x => ({ status, ...x })));
+      if (!r.ok) throw new Error(`HTTP ${r.status} (requests, status ${status}, page ${page})`);
+      const items = list(await r.json());
+      if (!items.length) return;
+      for (const x of items) {
+        const d = days(x);
+        if (!d.length) undated.push({ status, ...x });         // no ISO date found: never drop it silently
+        else if (overlaps(d)) requests.push({ status, ...x });
+      }
     }
+  };
+  try {
+    await Promise.all([1, 2, 3].map(byStatus));                // statuses in parallel, to stay under the timeout
+    const hr = await fetch(`${api}/srm/common/holidays`, { headers: h });
+    if (!hr.ok) throw new Error(`HTTP ${hr.status} (holidays)`);
+    const hj = await hr.json(), hl = list(hj);
+    const holidays = hl.length ? hl.filter(x => { const d = days(x); return !d.length || overlaps(d); }) : hj;
+    return JSON.stringify({ requests, undated, holidays, truncated });
+  } catch (e) {
+    return JSON.stringify({ error: String(e.message || e) });
   }
-  const holidays = await (await fetch(`${api}/srm/common/holidays`, { headers: h })).json();
-  return JSON.stringify({ requests, holidays });
 })()
 ```
-`pageSize` above 10 is capped by the server, so the snippet loops pages.
-If the result is too large, return only the fields you need: type, from/to dates, half-day flag, status.
+`pageSize` above 10 is capped by the server, so the snippet loops pages, the three statuses in parallel.
+It filters to the period **inside the page**, so only requests whose dates overlap the period come back:
+- The filter looks at every ISO date field except created/updated stamps, so it may keep a request that was only
+  approved in the period. Check each one with the user (step 4); an extra row is harmless, a missing one is not.
+- `undated`: items with no ISO date (another date format). Read their dates yourself; never drop them.
+- `truncated` not empty: the 35s budget ran out. Run again with `firstPage` set to the pages listed there, and merge
+  the results by id.
+If the result is still too large, return only the fields you need: type, from/to dates, half-day flag, status.
 
 ## Timekeeper — totals for a period (on `timekeeper.url`)
 
@@ -53,9 +80,15 @@ Use these to check codes, or when the user asks for another customer, reporting 
 
 ```js
 (async () => {
-  const get = async u => (await fetch('/data/get?uri=' + u, { credentials: 'include' })).json();
-  const [activity, reporting, customer] = await Promise.all([get('activitycode'), get('reportingcode'), get('customer')]);
-  return JSON.stringify({ activity, reporting, customer }).slice(0, 40000);
+  const get = async u => {
+    const r = await fetch('/data/get?uri=' + u, { credentials: 'include' });
+    if (!r.ok) throw new Error('HTTP ' + r.status + ' (' + u + ')');
+    return r.json();
+  };
+  try {
+    const [activity, reporting, customer] = await Promise.all([get('activitycode'), get('reportingcode'), get('customer')]);
+    return JSON.stringify({ activity, reporting, customer }).slice(0, 40000);
+  } catch (e) { return JSON.stringify({ error: String(e.message || e) }); }
 })()
 ```
 
@@ -68,16 +101,25 @@ Paste the content of `chunks/chunk-NN.json` as `entries`:
   const entries = /* chunk-NN.json */ [];
   const ids = [];
   for (const e of entries) {
-    const r = await fetch('/data/post?uri=entry', {
-      method: 'POST', credentials: 'include',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(e)
-    });
-    ids.push(r.ok ? (await r.text()).trim() : `ERR ${r.status} ${e.date} ${e.description}`);
+    const what = `${e.startDateTime || e.date} ${e.ticketNumber || ''} ${e.duration}h ${e.description}`;
+    let r;
+    try {
+      r = await fetch('/data/post?uri=entry', {
+        method: 'POST', credentials: 'include',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(e)
+      });
+    } catch (err) { ids.push(`ERR network ${what}`); break; }
+    if (!r.ok) { ids.push(`ERR ${r.status} ${what}`); break; }      // stop at the first error
+    ids.push((await r.text()).trim());
   }
-  return JSON.stringify(ids);
+  const posted = ids.filter(x => !x.startsWith('ERR')).length;
+  return JSON.stringify({ posted, of: entries.length, ids });
 })()
 ```
 Each entry looks like `{"ticketNumber":"NTGRTN-87","reference":"","customerID":"44","reportingCodeID":"314","activityTypeID":"2","ticketLink":"…","description":"…","duration":8,"isBillable":false,"isOvertime":false,"startDateTime":"09/02/2026","endDateTime":"09/02/2026"}`.
-The response body of each POST is the new entry id (e.g. `430133`). Any `ERR` stops the run: report it, and post nothing
-more until it is understood.
+The response body of each POST is the new entry id (e.g. `430133`). The snippet **stops at the first error**:
+`posted` < `of` means the entries after the failing one were not sent. Report it and post nothing more until it is
+understood. A network error or a 5xx may still have saved the failing entry, so reload that day's totals before
+posting again, then post only the entries that are missing.
+`startDateTime`/`endDateTime` use `timekeeper.dateFormat` (`MM/dd/yyyy`: `09/02/2026` is 2 September, not 9 February).

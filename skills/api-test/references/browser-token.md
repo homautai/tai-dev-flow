@@ -15,22 +15,28 @@ has logged in**:
 (() => {
   const isJwt = v => typeof v === 'string' && /^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(v.replace(/^Bearer /, ''));
   const found = [];
+  const walk = (o, path, store, k, depth) => {               // stored JSON: look up to 4 levels deep
+    if (!o || typeof o !== 'object' || depth > 4) return;
+    for (const [p, v] of Object.entries(o)) {
+      const q = path ? `${path}.${p}` : p;
+      if (isJwt(v)) found.push({ store, key: `${k}#${q}` });
+      else walk(v, q, store, k, depth + 1);
+    }
+  };
   for (const [store, s] of [['localStorage', localStorage], ['sessionStorage', sessionStorage]]) {
     for (let i = 0; i < s.length; i++) {
       const k = s.key(i), v = s.getItem(k);
       if (isJwt(v)) { found.push({ store, key: k }); continue; }
-      try {
-        const o = JSON.parse(v);
-        for (const p of ['access_token', 'accessToken', 'token', 'secret'])
-          if (o && isJwt(o[p])) found.push({ store, key: `${k}.${p}` });
-      } catch { }
+      try { walk(JSON.parse(v), '', store, k, 1); } catch { }
     }
   }
   return JSON.stringify(found);   // keys only — pick the access token (not id/refresh token)
 })()
 ```
 
-If several keys are found, prefer names containing `access`. Write the result into `login.tokenFrom` / `login.tokenKey`.
+A key is either `<storageKey>` (the stored value is the token) or `<storageKey>#<json.path>` (the token sits inside
+stored JSON, e.g. `@@auth0spajs@@::<client>::<audience>::<scope>#body.access_token`).
+If several keys are found, prefer paths containing `access`. Write the result into `login.tokenFrom` / `login.tokenKey`.
 If nothing is found, the app keeps the token in memory. Use snippet 3 (`header`).
 
 ## 2. Read the token from storage
@@ -39,12 +45,15 @@ If nothing is found, the app keeps the token in memory. Use snippet 3 (`header`)
 (() => {
   const from = 'localStorage', key = 'accessToken';      // login.tokenFrom, login.tokenKey
   const s = from === 'sessionStorage' ? sessionStorage : localStorage;
-  const dot = key.lastIndexOf('.');
+  const hash = key.indexOf('#'), dot = key.lastIndexOf('.');
   let v = s.getItem(key);
-  if (v === null && dot > 0) {                          // "<storageKey>.<jsonProp>"
-    try { v = JSON.parse(s.getItem(key.slice(0, dot)))[key.slice(dot + 1)]; } catch { v = null; }
-  }
-  return v ? v.replace(/^Bearer /, '') : 'NOT_FOUND';
+  try {
+    if (v === null && hash > 0)                         // "<storageKey>#<json.path>"
+      v = key.slice(hash + 1).split('.').reduce((o, p) => (o == null ? o : o[p]), JSON.parse(s.getItem(key.slice(0, hash))));
+    else if (v === null && dot > 0)                     // older "<storageKey>.<jsonProp>"
+      v = JSON.parse(s.getItem(key.slice(0, dot)))[key.slice(dot + 1)];
+  } catch { v = null; }
+  return typeof v === 'string' && v ? v.replace(/^Bearer /, '') : 'NOT_FOUND';
 })()
 ```
 

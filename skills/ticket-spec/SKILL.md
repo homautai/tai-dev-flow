@@ -6,7 +6,7 @@ argument-hint: "<JIRA-KEY>"
 
 # Ticket spec
 
-Read `<plugin-root>/reference/core.md` first. Inputs: `ticket.md`, `questions.md`, the rules index, and the code explored during clarification.
+Read `<plugin-root>/reference/core.md` first (`<plugin-root>` = two folders above this file; if `reference/core.md` is not there, stop: the plugin is installed incompletely). Inputs: `ticket.md`, `questions.md`, the rules index, and the code explored during clarification.
 
 0. **Investigation (bugs, performance, unclear root cause).** If the fix depends on facts nobody knows
    yet (where the time goes, which query is slow, why a value is wrong), first propose a short

@@ -6,12 +6,14 @@ argument-hint: "<JIRA-KEY>"
 
 # Ticket clarify (grill)
 
-Read `<plugin-root>/reference/core.md` first. Inputs: `<tickets dir>/<KEY>/ticket.md` and any existing `questions.md`.
+Read `<plugin-root>/reference/core.md` first (`<plugin-root>` = two folders above this file; if `reference/core.md` is not there, stop: the plugin is installed incompletely). Inputs: `<tickets dir>/<KEY>/ticket.md` and any existing `questions.md`.
 
 ## Before asking anything: a budget of 6 tool calls, then ask
 Questions come first; code reading is only there to make the questions sharper.
 
-- **Hard budget: at most 6 tool calls** (searches + file reads) before the first question. Count them.
+- **Hard budget: at most 6 tool calls on the codebase** (code searches and source-file reads) before the first
+  question. Count them. Reading the plugin's own files (`core.md`, templates) and this ticket's folder
+  (`ticket.md`, `questions.md`, `state.json`) does not count.
   When the budget is used up, **stop and ask**, even mid-thought.
 - Spend them on the entry points only: the endpoint/controller, the main handler or service, the entity/table,
   and any earlier ticket folder in the same area. Read only the relevant part of each file.

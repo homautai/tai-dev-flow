@@ -8,14 +8,14 @@ disable-model-invocation: true
 # Timekeeper log (monthly)
 
 Read first:
-- `<plugin-root>/reference/core.md` (`<plugin-root>` = two folders above this file). Its Safety rules apply.
+- `<plugin-root>/reference/core.md` (`<plugin-root>` = two folders above this file; if `reference/core.md` is not there, stop: the plugin is installed incompletely). Its Safety rules apply.
 - `references/browser-snippets.md`: the in-page JavaScript used for SRM and Timekeeper.
 
 Personal config: `~/.dev-flow/timekeeper.json` (template `<plugin-root>/templates/timekeeper.template.json`).
 It holds URLs, the user's Timekeeper user id, customer/reporting/activity codes, and the **ticket sources**:
 each source has a date range, a Jira site, a JQL, codes, a description format and meetings.
 It holds no tokens. If the file is missing, create it from the template with the user before anything else.
-Inspect `~/.dev-flow/credentials.json` only with `scripts/show-config.ps1`.
+Inspect `~/.dev-flow/credentials.json` only with `<plugin-root>/scripts/show-config.ps1`.
 
 Working folder for this run: `~/.dev-flow/timekeeper/<period>/` (plan files, chunks). History of past runs:
 `~/.dev-flow/timekeeper/history.md`.
@@ -63,7 +63,9 @@ Use the browser (see "Browser" below) on `srm.url`. The user must already be log
 snippet from `references/browser-snippets.md`. It reads the token from `localStorage` **inside the page**,
 so the token never leaves the browser.
 - Approved and pending requests (status 1, 2, 3). Ignore `srm.ignoreLeaveTypes` (Work From Home).
-- Annual and sick leave become leave hours: full day = 8, AM/PM = 4.
+- Annual and sick leave become leave hours: full day = `workday.hours`, AM/PM = half of it.
+- The snippet keeps only requests overlapping the period. Read its `undated` and `truncated` lists too
+  (`references/browser-snippets.md`).
 - Holidays in the period become public holidays, unless the user says they worked that day.
 
 Show the list and confirm it. Pending leave is included only if the user says so.
@@ -95,13 +97,17 @@ Show the user, in `language.conversation`:
 
 ## 7. Post to Timekeeper
 In the Timekeeper tab:
-1. **Smoke test (first run on a machine, or after `entryFields` changes):** post the first 2 entries only. Then
-   reload the period's totals, or open the day in the UI, and confirm with the user that they look right.
+1. **Smoke test (first run on a machine, or after `entryFields` or `dateFormat` changes):** post the first 2 entries
+   only. Open that day in the Timekeeper UI and confirm with the user, field by field: the entries sit on the
+   **expected date written out in words** (e.g. "Wed 2 Sep 2026", not 9 Feb), with the right hours, ticket and
+   codes. A swapped day/month looks fine in a list, so check the date in the calendar, not only the totals.
 2. Post `chunks/chunk-NN.json` one at a time with the post snippet. Each chunk is at most `postChunkSize`
-   entries, because the browser JS tool times out after about 45s. Record the returned entry ids.
+   entries, because the browser JS tool times out after about 45s. Record the returned entry ids. The snippet
+   stops at the first error (`posted` < `of`): handle that before the next chunk.
 3. **If a call times out, do NOT re-run it.** Wait, reload the totals, work out what was posted, and post
    only what is missing.
-4. Verify: the totals for the period = (working days − skipped days) × 8.
+4. Verify: hours posted in this run = (working days − skipped days) × `workday.hours`, and the period's total in
+   Timekeeper = working days × `workday.hours` (skipped days were already logged).
 
 ## 8. Wrap up
 Append to `~/.dev-flow/timekeeper/history.md`: period, total hours, entry id range, leave and holiday days,

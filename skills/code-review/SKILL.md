@@ -6,18 +6,22 @@ argument-hint: "[<repo> <pr-id>]"
 
 # Code review
 
-Read `<plugin-root>/reference/core.md` first.
+Read `<plugin-root>/reference/core.md` first (`<plugin-root>` = two folders above this file; if `reference/core.md` is not there, stop: the plugin is installed incompletely).
 
 ## What to review
-- **No arguments:** the current branch vs its base (`git merge-base` with `develop`/`main`), plus uncommitted changes.
+- **No arguments:** the current branch vs its base, plus uncommitted changes. Base = `git.baseBranch` in
+  `.dev-flow.json`; if empty, `develop` if it exists, else `main` (or `master`). Diff from
+  `git merge-base HEAD <base>` and say which base you used.
 - **`<repo> <pr-id>`:** run `pwsh -NoProfile -File "<plugin-root>/scripts/fetch-pr.ps1" <repo> <pr-id>`,
   then read the saved `.diff` and comments from the cache dir (`<workspace>/cache/<repo>/`). For a GitHub repo, use
-  `gh pr diff <id>` and `gh pr view <id> --comments` instead. Do not repeat issues that existing
-  comments already raised and that are resolved.
+  `gh pr diff <id>` and `gh pr view <id> --comments` instead. Skip issues an existing comment already raised,
+  open or resolved. Raise one again only if it was marked resolved but the problem is still in the diff, and say so.
 
 ## How
 1. Load the rules entry file and **every** file it lists. Treat them as the checklist, section by section.
-   Do not skip a file because its name sounds unrelated.
+   Do not skip a file because its name sounds unrelated. If the rules are missing (empty `paths.rules`, or a file
+   not found), stop and say what is missing. Review without them only if the user explicitly asks, and title the
+   result "no project rules".
 2. If a ticket workspace exists for this change, also check:
    - spec conformance: every AC and TC is covered, the API contract matches, nothing out of scope slipped in
    - `implementation-notes.md` deviations are justified
@@ -35,6 +39,7 @@ A table sorted by severity:
 Severity is one of: **Blocker** (bug, security, data loss), **Major** (rule violation with real impact), **Minor**, **Suggestion**.
 
 - With a ticket context, save the table to `<tickets dir>/<KEY>/review.md` and set the stage to `reviewed`
-  once the blockers and majors are fixed.
+  once every Blocker and Major is decided: fixed, or accepted by the user with the reason written next to it
+  in `review.md`. Minors and Suggestions never block the stage.
 - For your own changes in this session, offer to fix them. For a colleague's PR, draft the review
   comments but never post them yourself.

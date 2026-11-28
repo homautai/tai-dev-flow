@@ -6,12 +6,14 @@ argument-hint: "<JIRA-KEY>"
 
 # Implement
 
-Read `<plugin-root>/reference/core.md` first, and `<plugin-root>/reference/testing.md` before running tests.
+Read `<plugin-root>/reference/core.md` first (`<plugin-root>` = two folders above this file; if `reference/core.md` is not there, stop: the plugin is installed incompletely), and `<plugin-root>/reference/testing.md` before running tests.
 
 ## Preconditions
 - `spec.md` exists and `state.json.specApproved` is `true`. If not, stop and offer `ticket-spec`.
-- Load the rules: the `paths.rules` entry file **and every file it lists, in full**. The rules belong to
-  the project, not to this plugin. Different projects have different rules.
+- Load the rules: the `paths.rules` entry file **and every file it lists, in full** (an entry file that lists no
+  other file is the whole rule set). The rules belong to the project, not to this plugin.
+  If `paths.rules` is empty, its file is missing, or a file it lists is missing: **stop**, name what is missing and
+  offer `setup-project` step 6. Never write code without the project's rules.
 - Check the working tree (`git status`). If it has unrelated changes, ask before touching anything.
   Suggest the branch from `state.json.branch`, but create or switch branches only with the user's OK.
 
@@ -38,7 +40,7 @@ whenever you change the ticket's code.
    environments, rules self-check.
 2. Update `state.json` to `implemented`.
 3. Run the `code-review` skill on the diff. **Gate:** show the findings and ask which to fix. Fix the
-   agreed ones, and list the rest in `implementation-notes.md`.
-4. **Never run `git commit` or `git push`.** When the changes are ready, use `commit-draft`. It stages the
-   files and drafts a Conventional Commits message for the user to commit themselves.
-5. Next step: `api-test local`.
+   agreed ones. For each Blocker/Major the user decides not to fix, record their reason in `review.md` and
+   `implementation-notes.md`.
+4. Next step: `api-test local` (or the next stage that applies, see core). **Never run `git commit` or
+   `git push`:** after the local tests pass, `commit-draft` stages the files and drafts the message for the user.

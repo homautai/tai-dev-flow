@@ -14,22 +14,25 @@ Every API comment contains, in this order:
 
 1. **Scope**: what this pass delivers, and what it explicitly does *not*. Name anything deferred or
    blocked and the ticket it waits on, e.g. "Discount rules not implemented yet, blocked on <KEY>".
-2. **Per endpoint:** the HTTP method and the full URL, including path and query parameters,
-   e.g. `GET /orders/{id}?include=items`.
-3. **Request body**: a realistic JSON example. Annotate every non-obvious field inline: required or
-   optional, default value, format, units, limits. Any enum-backed field gets its value table spelled out,
-   e.g. `0=Draft, 1=Submitted, 2=Cancelled`. Never make the frontend guess or go read the enum source.
-4. **Response body**: a success example shaped exactly like what the endpoint actually returns,
-   including the project's response envelope if it has one.
-5. **Error responses**: every status other than success, each with the *exact condition* that triggers it.
-   Not just "400 on bad input": name the field, the rule, and the message the FE will receive.
-6. **Notes for FE**: anything a frontend developer would get wrong by guessing. For example:
-   - full-replace vs partial-update semantics for a nested section
-   - a field that is silently ignored under some condition
-   - a field that only appears for one mode or parameter value
-   - a rule that is split across two endpoints, such as status changes living outside the main update endpoint
-   - paging, sorting and filtering behaviour
-   - empty array vs `null`
+2. **APIs this ticket needs**: one table listing every endpoint the screen calls, the ticket's own and the
+   shared ones, with method, URL and when the FE calls it (e.g. "load the form", "Save button").
+   Shared endpoints link to their own section (see below).
+3. **Per endpoint**, these five parts:
+   1. **Method and full URL**, including path and query parameters, e.g. `GET /orders/{id}?include=items`.
+   2. **Request body**: a realistic JSON example. Annotate every non-obvious field inline: required or
+      optional, default value, format, units, limits. Any enum-backed field gets its value table spelled out,
+      e.g. `0=Draft, 1=Submitted, 2=Cancelled`. Never make the frontend guess or go read the enum source.
+   3. **Response body**: a success example shaped exactly like what the endpoint actually returns,
+      including the project's response envelope if it has one.
+   4. **Error responses**: every status other than success, each with the *exact condition* that triggers it.
+      Not just "400 on bad input": name the field, the rule, and the message the FE will receive.
+   5. **Notes for FE**: anything a frontend developer would get wrong by guessing. For example:
+      - full-replace vs partial-update semantics for a nested section
+      - a field that is silently ignored under some condition
+      - a field that only appears for one mode or parameter value
+      - a rule that is split across two endpoints, such as status changes living outside the main update endpoint
+      - paging, sorting and filtering behaviour
+      - empty array vs `null`
 
 **Shared endpoints.** Before treating the comment as complete, check whether the screen depends on
 shared lookup or reference-data endpoints: dropdown sources, enum lists, user or permission info, and
