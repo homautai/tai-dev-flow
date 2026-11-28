@@ -33,7 +33,7 @@ The baseline every project gets from the plugin, whoever uses it and whatever re
 | [style.md](style.md) | C8 — newline at EOF, unused usings, specific names and correct plurals, commented magic values, no double blank lines |
 | [configuration.md](configuration.md) | C9 — config keys exist in appsettings, boolean flags, no commented-out production code, options pattern for new settings |
 | [naming.md](naming.md) | C10 — naming by identifier type (incl. type parameters, primary constructors), `Async` suffix and action names, boolean prefixes, no underscore on public members, no Hungarian notation, enum names (plural for `[Flags]`), names differing only in case |
-| [coding-standard.md](coding-standard.md) | C11 — class nouns, language keywords for types, `var`, Allman braces, member order, blank lines, no abbreviations, method length, API URLs and HTTP verbs, `PUT` implies `GET /{id}` |
+| [coding-standard.md](coding-standard.md) | C11 — class nouns, language keywords for types, `var` only when the type is obvious, Allman braces, member order (StyleCop SA1201), blank lines, no abbreviations, method length, API URLs and HTTP verbs, `PUT` implies `GET /{id}` |
 | [api-documentation.md](../../skills/api-doc/references/api-documentation.md) | C12 — the FE API comment, used by the `api-doc` skill (project override: `paths.apiDocRules`) |
 
 When writing or reviewing code, treat this list as the checklist. Do not skip a file because its name sounds

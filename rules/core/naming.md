@@ -11,7 +11,7 @@ globs: "**/*.cs"
 | Interface | PascalCase with `I` prefix | `IShape` |
 | Method | PascalCase | `ClearStatistics()` |
 | Property | PascalCase | `public string Name { get; set; }` |
-| Private field | `_camelCase` | `private string _name;` |
+| Private field, static included | `_camelCase` (team choice; Microsoft's docs use `s_` for static fields) | `private string _name;` `private static readonly TimeSpan _timeout;` |
 | Local variable, parameter | camelCase | `int itemCount` |
 | Constant | PascalCase | `public const string ShippingType = "..."` |
 | Enum | PascalCase; singular, plural for `[Flags]` (C10.6) | `public enum Direction { North, East }` |
