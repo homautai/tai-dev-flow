@@ -55,8 +55,8 @@ Diagnose before concluding:
 - on local, check the API logs and the DB
 - separate "my code is wrong" from "environment/data problem" (missing seed data, migration not run, wrong tenant)
 
-Do not change the expected result to make a test pass. If the code needs a fix, describe it and fix only with
-the user's OK (then retest and log the retest too).
+The expected result stays as written in `spec.md`; if it turns out to be wrong, change the spec with the user's OK.
+If the code needs a fix, describe it and fix it only with the user's OK, then retest and log the retest too.
 
 ## Logging
 Append to `apiTest.logFiles.<env>`. If the file does not exist, create it from
@@ -86,3 +86,6 @@ and the stage `tested-<env>` when everything passed. Only `local`, `dev` and `qa
 change `tested.<target>` only. Next step:
 - after local passes: `commit-draft`, then the user commits, pushes and deploys, then `api-test dev`
 - after all target environments pass: `api-doc`
+
+**Done when:** every selected TC has a result (PASS / FAIL / PARTIAL / NOT RUN) in the environment's log,
+`tested.<env>` is updated, and test data on shared environments is deleted or listed as left in place.

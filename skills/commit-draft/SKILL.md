@@ -12,7 +12,8 @@ Then read **`references/commit-instructions.md`**. These are the rules. If `path
 `.dev-flow.json`, read that file too. Where the two differ, the project's file wins.
 
 ## Steps
-1. Run `git status` and `git diff`. Separate the ticket's changes from unrelated ones. Never stage:
+1. Run `git status` and `git diff`. Separate the ticket's changes from unrelated ones. Stage only the ticket's code
+   changes; leave out:
    - secrets or personal config (`config_swagger.json`, `credentials.json`, `.jira/config.json`)
    - caches and workspace files (`.dev-flow/`, `.jira/cache/`, ticket folders, API test logs)
    - local scratch files
@@ -38,3 +39,6 @@ Then read **`references/commit-instructions.md`**. These are the rules. If `path
    git commit -F "<cache dir>/COMMIT_MSG-<KEY>.txt"
    ```
 6. If a ticket workspace exists, note the drafted commit in `implementation-notes.md`.
+
+**Done when:** exactly the ticket's files are staged, the message is saved and shown with the `git commit -F`
+command, and nothing was committed or pushed.

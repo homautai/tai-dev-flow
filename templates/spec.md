@@ -7,9 +7,12 @@
 <2–4 sentences: what changes and why.>
 
 ## 1a. Investigation (only for bugs / performance / unclear root cause)
-| What was checked | How / where | Finding |
-|---|---|---|
-| | | |
+**Feedback loop:** `<one command that shows the bug>` · **Minimal repro:** <inputs / data / steps that matter>
+
+| # | Hypothesis (prediction) | How tested | Result |
+|---|---|---|---|
+| H1 | | | confirmed / rejected: <evidence> |
+
 **Root cause:** <one or two sentences, or "not confirmed — see risks">
 
 ## 2. Scope

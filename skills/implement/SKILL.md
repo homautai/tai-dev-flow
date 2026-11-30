@@ -23,9 +23,11 @@ Read `../../reference/core.md` first (path relative to this file; stop if it is 
 ## Loop, per implementation-plan step
 1. Find the closest existing example of the same kind of change in the codebase and follow its patterns.
 2. If the project has a test project (or `tests.unitTestCommand` is set), write or extend the tests
-   for this step first, and run them to see them fail for the expected reason.
+   for this step first, and run them to see them fail for the expected reason. For a bug, the first test is the
+   one that goes red on it (spec section 1a).
 3. Make the change. Keep the diff focused on the spec. No drive-by refactors; list those as suggestions instead.
-4. Build (`tests.buildCommand` or the detected command) and run the relevant tests.
+4. Build (`tests.buildCommand` or the detected command) and run the tests for this step; run the full test
+   suite once before Finish.
 5. Fix until both are green. If the spec is wrong or impossible, **stop and ask**. Do not silently change the
    contract. Record agreed changes as deviations and update `spec.md`.
 
@@ -47,3 +49,6 @@ whenever you change the ticket's code.
    `implementation-notes.md`.
 4. Next step: `api-test local` (or the next stage that applies, see core). **Never run `git commit` or
    `git push`:** after the local tests pass, `commit-draft` stages the files and drafts the message for the user.
+
+**Done when:** the build and the full test suite are green, `implementation-notes.md` is written, `codeChangedAt`
+and `stage` are updated, and every review finding has a decision.

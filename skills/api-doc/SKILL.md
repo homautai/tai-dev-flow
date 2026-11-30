@@ -32,6 +32,9 @@ A ticket that changes no endpoint skips this stage (core.md, stages that do not 
 6. Self-check against §2 before finishing: Scope, the APIs table, and all five parts for every endpoint.
 
 ## Finish (§5)
-- This is a **draft**. Never call a Jira tool to post it, unless the user explicitly asks for that in the same turn.
+- This is a **draft**: leave posting to the user. Call a Jira tool only if they explicitly ask for it in the same turn.
 - Tell the user the section heading and file, so they can review and post it.
 - Update `state.json` to `documented`, then suggest `work-log`.
+
+**Done when:** the section is appended under `## <KEY> — <title>`, passes the §2 self-check, the user has the
+heading and file, and `stage` is `documented`.

@@ -29,3 +29,6 @@ Read `../../reference/core.md` first (path relative to this file; stop if it is 
    - the acceptance criteria as written, or "none written" if there are none
    - gaps and ambiguities you already see, as a bullet list
    - next step: "Start clarification now?" (`ticket-clarify`)
+
+**Done when:** `ticket.md` is written (or refetched and compared), `state.json` exists with its stage, and the reply
+lists the summary, AC, gaps and next step.

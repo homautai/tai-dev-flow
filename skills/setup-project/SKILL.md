@@ -115,3 +115,5 @@ If a secret file is **already tracked** (`git ls-files` shows it), warn the user
 
 ## 7. Finish
 Print a checklist with ✅/❌ for each item above, and the next step: `/tai-dev-flow:dev-flow <KEY>`.
+
+**Done when:** every item has ✅, or ❌ with what is missing, and nothing was written without the user's OK.

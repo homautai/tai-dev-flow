@@ -10,10 +10,11 @@ Read `../../reference/core.md` first (path relative to this file; stop if it is 
 clarification.
 
 0. **Investigation (bugs, performance, unclear root cause).** If the fix depends on facts nobody knows
-   yet (where the time goes, which query is slow, why a value is wrong), first propose a short
-   investigation plan: what to read, measure or run, where, and roughly how long. **Run it only after the
-   user agrees.** Record the findings in the spec's "Investigation" section, then design the change from
-   them. Keep it focused on the ticket; report anything else you find as a suggestion.
+   yet (where the time goes, which query is slow, why a value is wrong), follow
+   `references/diagnosing-bugs.md`: first propose the plan (the feedback loop, what you will run, where,
+   roughly how long) and run it only after the user agrees. Record the findings in the spec's Investigation
+   section, then design the change from them. Keep it focused on the ticket; report anything else you find as a
+   suggestion.
 1. Write `spec.md` from `<plugin-root>/templates/spec.md` in `language.workNotes`.
    - Every AC maps to at least one test case (TC#). Every TC states method, endpoint, input, expected
      status, expected result, and the environment(s) it runs on.
@@ -35,3 +36,5 @@ clarification.
    `specified` in `state.json`, then suggest `implement`. Also propose a branch name in the form
    `feature/<KEY>-<short-kebab-name>` (unless the project's rules say otherwise), and store the agreed
    name in `state.json.branch`.
+
+**Done when:** the user approved `spec.md`, `specApproved` is `true`, `stage` is `specified`, and `branch` is stored.

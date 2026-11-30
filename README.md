@@ -25,10 +25,10 @@ work-log           ⏸
 |---|---|---|---|---|
 | 0 | setup-project | Once per repo: asks where the workspace lives, writes `.dev-flow.json`, git excludes, testing mode, checks rules and credentials | `<repo>/.dev-flow.json` | Answers to setup questions |
 | 1 | ticket-fetch | Pulls the Jira ticket (description, AC, comments, links) | `tickets/KEY/ticket.md`, `state.json` | – |
-| 2 | ticket-clarify | Asks one question at a time (with a recommended answer) until every decision is made; offers small change mode for tiny tickets | `tickets/KEY/questions.md` (D# decisions, OQ# open questions) | Your answers |
+| 2 | ticket-clarify | Asks numbered rounds of questions (Q1…Qn, each with a recommended answer) until every decision is made; offers small change mode for tiny tickets | `tickets/KEY/questions.md` (D# decisions, OQ# open questions) | Your answers |
 | 3 | ticket-spec | Investigates the code (with your OK), writes scope, AC, API contract, DB changes, plan, numbered test cases | `tickets/KEY/spec.md` | ⏸ Approve the spec |
 | 4 | implement | Codes the approved spec with the core + project rules, tests first where possible, builds and runs tests; never commits | Code changes, `tickets/KEY/implementation-notes.md` | – |
-| 5 | code-review | Reviews the diff against the core + project rules and the spec, by severity with file:line | `tickets/KEY/review.md` | ⏸ Choose which findings to fix |
+| 5 | code-review | Reviews the diff on two separate axes, rules (core + project) and spec, by severity with file:line | `tickets/KEY/review.md` | ⏸ Choose which findings to fix |
 | 6 | api-test local | Runs the spec's test cases against your local API (or records your own results if you test yourself) | API test log (local), `API_test/<repo>/` | – |
 | 7 | commit-draft | Stages the ticket's files and drafts a Conventional Commits message | Staged files + message | ⏸ You commit, push, deploy |
 | 8 | api-test dev | Same test cases on dev; writes on shared data need one OK per batch | API test log (dev) | OK for write batches |
@@ -45,7 +45,7 @@ Paths are inside your workspace. Steps that don't apply are skipped (e.g. no API
 | setup-project | `/tai-dev-flow:setup-project` | One-time project setup: `.dev-flow.json`, personal configs, `.gitignore`, rules check |
 | dev-flow | `/tai-dev-flow:dev-flow PROJ-123` | Shows where a ticket stands and continues from the next stage |
 | ticket-fetch | `/tai-dev-flow:ticket-fetch PROJ-123` | Jira ticket → `<workspace>/tickets/PROJ-123/ticket.md` |
-| ticket-clarify | `/tai-dev-flow:ticket-clarify PROJ-123` | Asks you questions one at a time → `questions.md` (D# decisions, OQ# open questions) |
+| ticket-clarify | `/tai-dev-flow:ticket-clarify PROJ-123` | Asks numbered rounds of questions → `questions.md` (D# decisions, OQ# open questions) |
 | ticket-spec | `/tai-dev-flow:ticket-spec PROJ-123` | `spec.md`: scope, AC, API contract, DB, plan, test cases (TC#) — needs your approval |
 | implement | `/tai-dev-flow:implement PROJ-123` | Codes the approved spec using the core rules + the **project's** rules, tests first where possible |
 | code-review | `/tai-dev-flow:code-review` or `... my-api 123` | Reviews the branch diff or a Bitbucket PR against the rules and the spec |

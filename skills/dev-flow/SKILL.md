@@ -34,3 +34,6 @@ Read `../../reference/core.md` first (path relative to this file; stop if it is 
    test cases). With their OK, set `> Status: APPROVED (small change, <date>)` in it, and `specApproved: true` and
    stage `specified` in `state.json` (otherwise `implement` refuses to start), then continue from `implement`.
 9. **Time / tracking questions** ("how long did it take", "turn tracking off", "plugin log"): follow `<plugin-root>/reference/tracking.md`.
+
+**Done when:** the status screen is shown and the next skill is finished, or you stopped at a gate and said exactly
+what you are waiting for.

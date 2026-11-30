@@ -113,6 +113,9 @@ In the Timekeeper tab:
 Append to `~/.dev-flow/timekeeper/history.md`: period, total hours, entry id range, leave and holiday days,
 tickets with hours, and assumptions. Reply briefly: hours per month, anything assumed, and where `plan.csv` is.
 
+**Done when:** the Timekeeper totals match the plan for the period, no day is logged twice, and `history.md` has
+the run.
+
 ## Browser
 - **Claude app (Cowork or Code):** the built-in browser. Load its skill first, if available.
 - **VS Code or another agent:** Playwright MCP (`browser_navigate`, then `browser_evaluate` for the snippets).
