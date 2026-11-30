@@ -24,13 +24,14 @@ Next skill from `state.json.stage` (stages recorded in `skipped` are passed over
 | `tested-dev` | `api-test qa` |
 | `tested-qa` | `api-doc` |
 | `documented` | `work-log` |
-| `logged` | done |
+| `logged` | done; optionally `/tai-dev-flow:retro <KEY>` |
 
 ## Paths
 - Project settings: `<repo>/.dev-flow.json`. If it is missing, stop and suggest `/tai-dev-flow:setup-project`;
   never pick folders yourself.
 - `workspace` (chosen by the user) holds local-only work: `tickets/<KEY>/`, `API_test/<repo>/`, `cache/<repo>/`.
-  `paths.tickets` and `apiTest.*` are relative to the workspace; `paths.rules`, `apiDocRules`, `commitRules` to the repo.
+  `paths.tickets` and `apiTest.*` are relative to the workspace; `paths.rules`, `apiDocRules`, `commitRules`, `docs`
+  to the repo. `paths.docs` lists the project's own documentation (knowledge base, glossary, ADRs).
   No `workspace` = everything relative to the repo (older setup). Scripts resolve paths themselves.
 - Placeholders used by every skill: `<tickets dir>` = workspace + `paths.tickets`; `<cache dir>` =
   `<workspace>/cache/<repo>/`, or `<repo>/.dev-flow/cache/` without a workspace (git-ignored, never committed).
@@ -54,8 +55,10 @@ Next skill from `state.json.stage` (stages recorded in `skipped` are passed over
   config only through `<plugin-root>/scripts/show-config.ps1` (masks secrets). Never ask for a secret in chat; name the file/field.
   Never put secrets in ticket files, logs, docs, commits or PRs.
 - **Git:** never `git commit` / `git push`; `commit-draft` stages and drafts, the user commits. Branch changes need OK.
+  The plugin's guard hook blocks both commands; if it does, hand the command to the user.
 - **Databases:** never create, restore, attach or drop any database (temporary included). Never run scripts against a
   database without the user's OK. Missing environment → mark the test NOT RUN and say what is needed.
+  The guard hook asks the user before `dotnet ef database update|drop`, `Update-Database`, `sqlcmd`, `Invoke-Sqlcmd`.
 - **Deleting:** delete only files that are part of the ticket's code change, inside the repo. Never delete or "clean
   up" the workspace, ticket folders, API test files, caches, personal configs or anything outside the repo; never run
   `git clean`. A plugin hook blocks such commands — if blocked, do not work around it: tell the user what you

@@ -16,7 +16,9 @@
     "tickets": "tickets",
     "rules": ".claude/rules/rule.md",
     "apiDocRules": "",
-    "commitRules": ""
+    "commitRules": "",
+    "docs": [],
+    "$docsHelp": "Project documentation the agent reads before asking questions: knowledge base, glossary, ADRs. Relative to the repo, e.g. [\"docs/kb\", \"GLOSSARY.md\"]. Empty = none."
   },
   "apiTest": {
     "dir": "API_test/your-repo",

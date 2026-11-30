@@ -15,6 +15,6 @@
 |---|---|---|---|
 | OQ1 | | BA / FE / PO | yes / no |
 
-## Answered by reading the code (not asked)
+## Answered by reading the code or docs (not asked)
 
 - <fact> — `<file:line>`

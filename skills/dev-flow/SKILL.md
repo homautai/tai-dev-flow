@@ -25,7 +25,8 @@ Read `../../reference/core.md` first (path relative to this file; stop if it is 
    Once the stage is past `tested-local` (or local was skipped), a missing commit makes `commit-draft` the next step.
 4. **Continue:** look up the next skill in the table in core.md (Pipeline and gates), then read
    `<plugin-root>/skills/<that skill>/SKILL.md` and follow it in full. Read the file directly: `setup-project` and
-   `work-log` cannot be auto-invoked. Skip stages that do not apply (core.md, state.json).
+   `work-log` cannot be auto-invoked. Skip stages that do not apply (core.md, state.json). After `work-log`,
+   suggest `/tai-dev-flow:retro <KEY>` once; the user decides whether to run it.
 5. **Gates:** stop at every gate in core.md and say exactly what you are waiting for.
 6. **Retests:** when the ticket's code changes after a `tested-*` stage, mark those environments stale and say so.
    When the user says they tested something themselves, follow `<plugin-root>/reference/testing.md` (user-verified results).

@@ -11,6 +11,8 @@ Read `../../reference/core.md` first (path relative to this file; stop if it is 
 ## Facts are yours, decisions are the user's
 Look up how the code works instead of asking about it; ask the user only for decisions. Keep the lookups small,
 because questions come first and code reading only sharpens them:
+- **Project docs first:** if `paths.docs` is set, search it for the feature's terms and business rules (up to 3
+  reads, outside the code budget). A question the docs already answer is not asked.
 - **Budget: at most 6 tool calls on the codebase** (code searches and source-file reads) before the first round.
   Count them. Reading the plugin's own files and this ticket's folder does not count. When the budget is used up,
   ask the round you have.
@@ -22,7 +24,7 @@ because questions come first and code reading only sharpens them:
   without sub-agents. When you catch yourself asking "why does it fail" or "where is it called from", turn it into
   a question or an `OQ` and move on.
 
-Write what you found in `questions.md` under "Answered by reading the code", citing `file:line`.
+Write what you found in `questions.md` under "Answered by reading the code or docs", citing `file:line`.
 
 ## Round 1: small change?
 Judge the size from `ticket.md`. If it looks small (one script, one bug in one place, no API or contract change),

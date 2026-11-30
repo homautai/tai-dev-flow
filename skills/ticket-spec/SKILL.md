@@ -6,8 +6,8 @@ argument-hint: "<JIRA-KEY>"
 
 # Ticket spec
 
-Read `../../reference/core.md` first (path relative to this file; stop if it is missing: the plugin is installed incompletely). Inputs: `ticket.md`, `questions.md`, the coding rules (core + project, see core.md), and the code explored during
-clarification.
+Read `../../reference/core.md` first (path relative to this file; stop if it is missing: the plugin is installed incompletely). Inputs: `ticket.md`, `questions.md`, the coding rules (core + project, see core.md), the relevant pages of
+`paths.docs`, and the code explored during clarification.
 
 0. **Investigation (bugs, performance, unclear root cause).** If the fix depends on facts nobody knows
    yet (where the time goes, which query is slow, why a value is wrong), follow
@@ -22,6 +22,8 @@ clarification.
    - API URLs, verbs and response shapes follow the coding rules (core C11.10–C11.12, then the project's rules)
      and the existing endpoints.
    - Cite decisions as D# instead of repeating the reasoning.
+   - If the change alters behaviour described in `paths.docs`, name the page to update under Scope, so the docs
+     change ships with the code.
    - The implementation plan names concrete layers and files, following existing patterns in the codebase.
    - **Other repos:** if part of the change lives in another repo (e.g. a database repo) or is owned by
      someone else, list it in "Changes in other repos" with the proposed change (e.g. the SQL), the owner and

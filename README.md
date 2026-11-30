@@ -53,6 +53,7 @@ Paths are inside your workspace. Steps that don't apply are skipped (e.g. no API
 | commit-draft | `/tai-dev-flow:commit-draft PROJ-123` | Stages the files and drafts a Conventional Commits message — never commits or pushes |
 | api-doc | `/tai-dev-flow:api-doc PROJ-123` | FE API comment per the API documentation rules (scope, full URLs, annotated request + enum tables, real response, exact errors, Notes for FE) — draft only |
 | work-log | `/tai-dev-flow:work-log PROJ-123 2h` | Logs work on **one Jira ticket** after you confirm |
+| retro | `/tai-dev-flow:retro PROJ-123` | Looks back at a ticket or session and proposes improvements to the plugin, rules and setup; records the accepted ones in the feedback log |
 | timekeeper-log | `/tai-dev-flow:timekeeper-log 2026-09` | Logs a **whole month to Timekeeper**: tickets from Jira (MCP/Rovo or REST), leave + holidays from SRM, 8h/day split evenly, posted through your logged-in browser |
 
 Skills without `disable-model-invocation` can also be picked up automatically, e.g. "fetch PROJ-123", "test dev", "review my changes".
@@ -95,9 +96,16 @@ Each developer installs the plugin and runs `/tai-dev-flow:setup-project` once p
 
 ## Safety hook
 
-A `PreToolUse` hook (`scripts/hooks/guard.ps1`) blocks shell commands that could wipe local-only work: any `git clean`,
-and recursive deletes that target a workspace, a `.dev-flow` folder, a parent path, an absolute path outside the
-current repo, or that run outside a git repo. Claude then has to ask you instead. It is always on.
+A `PreToolUse` hook (`scripts/hooks/guard.ps1`) turns the hard rules into checks Claude cannot skip. It is always on.
+
+| Command | What happens |
+|---|---|
+| `git commit`, `git push` (any options) | Blocked: you commit and push yourself; `commit-draft` gives you the command |
+| `dotnet ef database update/drop`, `Update-Database`, `Drop-Database`, `sqlcmd`, `Invoke-Sqlcmd` | You are asked to allow or refuse it |
+| `git clean`; recursive deletes of a workspace, a `.dev-flow` folder, a parent path, an absolute path outside the repo, or outside a git repo | Blocked: Claude has to ask you instead |
+
+Hooks run in Claude Code and need PowerShell 7. In other agents (Antigravity, Copilot) the same rules apply as
+written instructions only.
 
 ## Automatic tracking
 

@@ -1,7 +1,14 @@
 <#
 .SYNOPSIS
-    PreToolUse guard (Claude Code hook) for shell tools: blocks commands that could wipe local-only work.
+    PreToolUse guard (Claude Code hook) for shell tools: enforces the plugin's hard rules.
 .DESCRIPTION
+    Blocks (exit 2, reason on stderr, so Claude sees it): `git commit` and `git push` in any form
+    (core.md, Safety: Git). The user commits and pushes; commit-draft only stages and drafts.
+
+    Asks the user (permissionDecision "ask"): commands that run against a database — `dotnet ef database
+    update|drop`, `Update-Database`, `Drop-Database`, `sqlcmd`, `Invoke-Sqlcmd` (core rule C5.5, core.md Safety:
+    Databases). The user decides each time.
+
     Blocks (exit 2, reason on stderr, so Claude sees it and must ask the user):
       - any `git clean`
       - recursive / forced deletes (rm -r, rm -rf, rmdir, rd /s, del /s, Remove-Item, [IO.Directory]::Delete …)
@@ -24,6 +31,23 @@ try {
         return $s
     }
     $c = Norm $cmd
+
+    # Hard rule: the user commits and pushes. Allows git options before the subcommand (-C <dir>, --no-pager …).
+    if ($c -match '\bgit(\s+-c\s+\S+|\s+--[\w-]+(=\S+)?)*\s+(?<sub>commit|push)\b') {
+        [Console]::Error.WriteLine("Blocked by tai-dev-flow: git $($Matches['sub']) is the user's action (core.md, Safety: Git). " +
+            "Do not retry or work around it. Stage the files and draft the message with commit-draft, then give the user the command to run.")
+        exit 2
+    }
+
+    # Database commands: the user decides each time (core rule C5.5).
+    $dbRx = '(\bdotnet[\s-]+ef\b[^|;&]*\bdatabase\s+(update|drop)\b)|(\b(update|drop)-database\b)|(\binvoke-sqlcmd\b)|(\bsqlcmd\b)'
+    if ($c -match $dbRx) {
+        $reason = 'tai-dev-flow: this command runs against a database (migration or SQL). The plugin leaves database changes ' +
+                  'to you (core rule C5.5): allow it only if you want it run now.'
+        @{ hookSpecificOutput = @{ hookEventName = 'PreToolUse'; permissionDecision = 'ask'; permissionDecisionReason = $reason } } |
+            ConvertTo-Json -Depth 4 -Compress
+        exit 0
+    }
 
     $deleteRx = '(\bgit\s+clean\b)|(\brm\s+(-[a-z]*[rf][a-z]*\s+)+)|(\brm\s+--recursive\b)|(\brmdir\b)|(\brd\s+/s\b)|(\bdel\s+/[sq])|(\bremove-item\b)|(\b(ri|rm|del|erase)\s+.*-recurse\b)|(\[(system\.)?io\.directory\]::delete)|(shutil\.rmtree)|(\bfind\b.*-delete\b)'
     if ($c -notmatch $deleteRx) { exit 0 }

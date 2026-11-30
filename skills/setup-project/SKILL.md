@@ -40,6 +40,8 @@ Use the git root of the current folder. Confirm it with the user if it is not ob
   - API test log file names: keep the names the user already uses (`API-Test-Log*.md`, `API-Comments.md`).
   - Rules entry file: look for `.claude/rules/rule.md`, a coding or PR review guideline (`*GUIDELINE*.md`,
     `CONTRIBUTING.md`, `docs/**/coding*`), `CLAUDE.md` or `AGENTS.md`. Prefer a file this repo commits (step 6).
+  - Project docs (`paths.docs`): look for a knowledge base, glossary or ADR folder (`docs/kb`, `docs/adr`,
+    `GLOSSARY.md`, docs that `CLAUDE.md` / `AGENTS.md` point to), then confirm. Leave it empty if there are none.
   - Build and unit-test commands: detect them from the solution or `package.json`, then confirm.
   - Base branch for reviews (`git.baseBranch`): detect it (`git symbolic-ref refs/remotes/origin/HEAD`, or whether
     `develop` exists), then confirm.
