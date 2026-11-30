@@ -8,7 +8,7 @@
 .EXAMPLE
     pwsh -File plugin-log.ps1 add -Ticket PROJ-1 -Skill ticket-clarify -Type correction -Note "user: stop exploring, ask now"
     pwsh -File plugin-log.ps1 ticket-summary -Ticket PROJ-1 -Skipped "test qa: user choice"
-    pwsh -File plugin-log.ps1 summary [-Since 2026-10-01] [-Project wec.be]
+    pwsh -File plugin-log.ps1 summary [-Since 2026-10-01] [-Project my-api]
 #>
 param(
     [Parameter(Mandatory=$true, Position=0)][ValidateSet('add','ticket-summary','summary')][string]$Action,

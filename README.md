@@ -1,11 +1,38 @@
 # tai-dev-flow
 
-A Claude Code plugin that standardises a backend developer's ticket workflow, from Jira ticket to FE handoff:
+A Claude Code plugin that takes a backend developer from a Jira ticket to a hand-off the frontend can build on:
+clarified requirements, an approved spec, code that follows your coding rules, API tests on every environment, and
+FE-facing API docs. Built for .NET / C# backends that use Jira Cloud and Bitbucket or GitHub.
+
+## Quick start
+
+1. Install (needs Claude Code and PowerShell 7):
+   ```bash
+   claude plugin marketplace add homautai/tai-dev-flow
+   claude plugin install tai-dev-flow@tai-dev-flow
+   ```
+2. Once per repo: `/tai-dev-flow:setup-project`
+3. For a ticket: `/tai-dev-flow:dev-flow PROJ-123`. It shows where the ticket stands and continues from there.
+
+## Principles
+
+- **You approve, the agent works.** The flow stops at every ⏸ gate: spec, review findings, commit, writes on
+  shared environments, API doc, work log.
+- **Hard rules are enforced, not only written.** The agent never commits, pushes or applies database changes; a
+  hook blocks or asks you ([Safety hook](#safety-hook)).
+- **One rule set, two layers.** Core coding rules ship with the plugin (Microsoft C# conventions, security, data,
+  API design); each project adds its own rules on top ([Coding rules](#coding-rules)).
+- **Facts before questions.** The agent reads the code and the project docs, and asks you only for decisions, in
+  numbered rounds with a recommended answer.
+- **Everything is written down.** Each ticket keeps its questions, spec, notes, review, test logs and timing in one
+  folder, so any session, or a teammate, can pick it up.
+
+## The flow
 
 ```
 setup-project          (once per project)
 ticket-fetch
-ticket-clarify
+ticket-clarify         small ticket? → small change mode: 5-line spec, straight to implement
 ticket-spec        ⏸
 implement
 code-review        ⏸
@@ -15,18 +42,17 @@ api-test dev
 api-test qa
 api-doc            ⏸
 work-log           ⏸
+retro                  optional: what to improve in the plugin and rules
 ```
 
 ⏸ = stops and waits for your approval. `dev-flow <KEY>` runs or resumes the whole chain.
 
-### What each step does
-
 | # | Step | What happens | Output | Waits for you |
 |---|---|---|---|---|
-| 0 | setup-project | Once per repo: asks where the workspace lives, writes `.dev-flow.json`, git excludes, testing mode, checks rules and credentials | `<repo>/.dev-flow.json` | Answers to setup questions |
+| 0 | setup-project | Once per repo: asks where the workspace lives, writes `.dev-flow.json`, git excludes, testing mode, checks rules, docs and credentials | `<repo>/.dev-flow.json` | Answers to setup questions |
 | 1 | ticket-fetch | Pulls the Jira ticket (description, AC, comments, links) | `tickets/KEY/ticket.md`, `state.json` | – |
 | 2 | ticket-clarify | Asks numbered rounds of questions (Q1…Qn, each with a recommended answer) until every decision is made; offers small change mode for tiny tickets | `tickets/KEY/questions.md` (D# decisions, OQ# open questions) | Your answers |
-| 3 | ticket-spec | Investigates the code (with your OK), writes scope, AC, API contract, DB changes, plan, numbered test cases | `tickets/KEY/spec.md` | ⏸ Approve the spec |
+| 3 | ticket-spec | Investigates bugs with a reproducible loop (with your OK), writes scope, AC, API contract, DB changes, plan, numbered test cases | `tickets/KEY/spec.md` | ⏸ Approve the spec |
 | 4 | implement | Codes the approved spec with the core + project rules, tests first where possible, builds and runs tests; never commits | Code changes, `tickets/KEY/implementation-notes.md` | – |
 | 5 | code-review | Reviews the diff on two separate axes, rules (core + project) and spec, by severity with file:line | `tickets/KEY/review.md` | ⏸ Choose which findings to fix |
 | 6 | api-test local | Runs the spec's test cases against your local API (or records your own results if you test yourself) | API test log (local), `API_test/<repo>/` | – |
@@ -35,64 +61,77 @@ work-log           ⏸
 | 9 | api-test qa | Same on qa | API test log (qa) | OK for write batches |
 | 10 | api-doc | Writes the FE-facing API comment (full URLs, annotated request, real response, errors, notes for FE) | API comments file (draft) | ⏸ You post it to Jira |
 | 11 | work-log | Logs time on the Jira ticket, suggesting the measured active time | Jira worklog | ⏸ Confirm hours |
+| 12 | retro | Optional: looks back at the ticket and proposes improvements to the plugin, rules and setup | Plugin feedback log | Choose what to record |
 
-Paths are inside your workspace. Steps that don't apply are skipped (e.g. no API change → no api-test / api-doc). Timing per step is recorded automatically in `timing.json`.
+Paths are inside your workspace. Steps that don't apply are skipped (e.g. no API change → no api-test / api-doc).
+Timing per step is recorded automatically in `timing.json`.
 
 ## Skills
 
-| Skill | Command | What it does |
-|---|---|---|
-| setup-project | `/tai-dev-flow:setup-project` | One-time project setup: `.dev-flow.json`, personal configs, `.gitignore`, rules check |
-| dev-flow | `/tai-dev-flow:dev-flow PROJ-123` | Shows where a ticket stands and continues from the next stage |
-| ticket-fetch | `/tai-dev-flow:ticket-fetch PROJ-123` | Jira ticket → `<workspace>/tickets/PROJ-123/ticket.md` |
-| ticket-clarify | `/tai-dev-flow:ticket-clarify PROJ-123` | Asks numbered rounds of questions → `questions.md` (D# decisions, OQ# open questions) |
-| ticket-spec | `/tai-dev-flow:ticket-spec PROJ-123` | `spec.md`: scope, AC, API contract, DB, plan, test cases (TC#) — needs your approval |
-| implement | `/tai-dev-flow:implement PROJ-123` | Codes the approved spec using the core rules + the **project's** rules, tests first where possible |
-| code-review | `/tai-dev-flow:code-review` or `... my-api 123` | Reviews the branch diff or a Bitbucket PR against the rules and the spec |
-| api-test | `/tai-dev-flow:api-test dev PROJ-123` | Runs the spec's test cases against real APIs, appends to `API-Test-Log_<env>.md` |
-| commit-draft | `/tai-dev-flow:commit-draft PROJ-123` | Stages the files and drafts a Conventional Commits message — never commits or pushes |
-| api-doc | `/tai-dev-flow:api-doc PROJ-123` | FE API comment per the API documentation rules (scope, full URLs, annotated request + enum tables, real response, exact errors, Notes for FE) — draft only |
-| work-log | `/tai-dev-flow:work-log PROJ-123 2h` | Logs work on **one Jira ticket** after you confirm |
-| retro | `/tai-dev-flow:retro PROJ-123` | Looks back at a ticket or session and proposes improvements to the plugin, rules and setup; records the accepted ones in the feedback log |
-| timekeeper-log | `/tai-dev-flow:timekeeper-log 2026-09` | Logs a **whole month to Timekeeper**: tickets from Jira (MCP/Rovo or REST), leave + holidays from SRM, 8h/day split evenly, posted through your logged-in browser |
+"You" = only when you type the command. "You or the agent" = the agent may also start it when your request fits,
+e.g. "fetch PROJ-123", "test dev", "review my changes".
 
-Skills without `disable-model-invocation` can also be picked up automatically, e.g. "fetch PROJ-123", "test dev", "review my changes".
+| Skill | Command | Started by | What it does |
+|---|---|---|---|
+| setup-project | `/tai-dev-flow:setup-project` | You | One-time project setup: `.dev-flow.json`, personal configs, git excludes, rules and docs check |
+| dev-flow | `/tai-dev-flow:dev-flow PROJ-123` | You | Shows where a ticket stands and continues from the next stage |
+| ticket-fetch | `/tai-dev-flow:ticket-fetch PROJ-123` | You or the agent | Jira ticket → `<workspace>/tickets/PROJ-123/ticket.md` |
+| ticket-clarify | `/tai-dev-flow:ticket-clarify PROJ-123` | You or the agent | Numbered rounds of questions → `questions.md` (D# decisions, OQ# open questions) |
+| ticket-spec | `/tai-dev-flow:ticket-spec PROJ-123` | You or the agent | `spec.md`: scope, AC, API contract, DB, plan, test cases (TC#), needs your approval |
+| implement | `/tai-dev-flow:implement PROJ-123` | You or the agent | Codes an approved spec using the core rules + the project's rules, tests first where possible |
+| code-review | `/tai-dev-flow:code-review` or `... my-api 123` | You or the agent | Reviews the branch diff or a Bitbucket / GitHub PR on two axes: rules and spec |
+| api-test | `/tai-dev-flow:api-test dev PROJ-123` | You or the agent | Runs the spec's test cases against real APIs, appends to `API-Test-Log_<env>.md` |
+| commit-draft | `/tai-dev-flow:commit-draft PROJ-123` | You or the agent | Stages the files and drafts a Conventional Commits message; you commit and push |
+| api-doc | `/tai-dev-flow:api-doc PROJ-123` | You or the agent | FE API comment per the API documentation rules (scope, full URLs, annotated request + enum tables, real response, exact errors, Notes for FE), draft only |
+| work-log | `/tai-dev-flow:work-log PROJ-123 2h` | You | Logs work on **one Jira ticket** after you confirm |
+| retro | `/tai-dev-flow:retro PROJ-123` | You | Proposes improvements to the plugin, rules and setup; records the accepted ones in the feedback log |
+| timekeeper-log | `/tai-dev-flow:timekeeper-log 2026-09` | You | Only for teams that log time in Timekeeper with leave in SRM: a **whole month**, tickets from Jira, leave and holidays from SRM, every workday filled to `workday.hours`, posted through your logged-in browser |
 
-## Install
+## Requirements
 
-Requirements: Claude Code, PowerShell 7 (`pwsh`) — `winget install Microsoft.PowerShell` / `brew install powershell`. For browser logins: the Claude app's built-in browser, or Playwright MCP in VS Code / Antigravity.
+- **Claude Code.** The skills are plain `SKILL.md` files, so agents with Agent Skills support (Antigravity, GitHub
+  Copilot) can use them too, but without the hooks.
+- **PowerShell 7** (`pwsh`) for the scripts and hooks: `winget install Microsoft.PowerShell` /
+  `brew install powershell`.
+- **Jira Cloud** API token; **Bitbucket** API token for PR reviews (GitHub PRs use `gh`). Optional: the Atlassian
+  Rovo MCP connector.
+- **A browser tool** for API logins: the Claude app's built-in browser, or Playwright MCP in VS Code / Antigravity.
+- The core coding rules are written for **.NET / C#**. Other stacks get the language-neutral rules (security,
+  correctness, performance, architecture, API conventions) plus their project's own rules.
+
+## Install and update
 
 ```bash
 claude plugin marketplace add homautai/tai-dev-flow
 claude plugin install tai-dev-flow@tai-dev-flow
 ```
 
-The repository is private: everyone who installs needs read access on GitHub and git authentication on their machine (`gh auth login`).
+Update to the latest version, then restart Claude Code:
+```bash
+claude plugin update tai-dev-flow@tai-dev-flow
+```
+Each developer updates on their own machine. What changed: [CHANGELOG.md](CHANGELOG.md).
 
 Local development (no install):
 ```bash
 claude --plugin-dir "D:\tai-dev-flow"
 ```
 
-The skills are plain `SKILL.md` files, so they can also be used by other agents that support Agent Skills (e.g. GitHub Copilot in VS Code).
-
 ## Using it in a team
 
-Each developer installs the plugin and runs `/tai-dev-flow:setup-project` once per repo.
+Each developer installs the plugin and runs `/tai-dev-flow:setup-project` once per repo ([Quick start](#quick-start)).
 
 | Shared: inside the repo, committed | Personal: never committed |
 |---|---|
 | Project coding rules (`paths.rules` and the files it lists), read on top of the plugin's core rules | `~/.dev-flow/credentials.json` (Jira / Bitbucket API tokens) |
-| A line in `CLAUDE.md` / `AGENTS.md` pointing at the rules, for agents without the plugin | `config_swagger.json` (API URLs, bearer tokens) |
-| Optional: `.dev-flow.json`, once the whole team uses the plugin | The workspace (tickets, API test logs, cache) |
+| Project docs the agent reads before asking (`paths.docs`: knowledge base, glossary, ADRs) | `config_swagger.json` (API URLs, bearer tokens) |
+| A line in `CLAUDE.md` / `AGENTS.md` pointing at the rules, for agents without the plugin | The workspace (tickets, API test logs, cache) |
+| Optional: `.dev-flow.json`, once the whole team uses the plugin | `~/.dev-flow/timekeeper.json` |
 
-- **Core rules come with the plugin**, so every dev gets the same baseline in every project.
+- **Core rules come with the plugin**, so every developer gets the same baseline in every project.
 - **Project rules must live in the repo.** Rules kept outside the repos (e.g. a `.claude/rules/` in a parent folder)
   exist on one machine only. `setup-project` warns about it, and `implement` / `code-review` stop when a configured
   project rules file, or a file it lists, is missing.
-- **New developer:** GitHub read access to this plugin repo and `gh auth login` · `pwsh` · install the plugin ·
-  Jira and Bitbucket API tokens in `~/.dev-flow/credentials.json` · `/tai-dev-flow:setup-project` in each repo ·
-  then `/tai-dev-flow:dev-flow <KEY>`.
 
 ## Safety hook
 
@@ -116,9 +155,9 @@ your turns, writing `<workspace>/tickets/KEY/timing.json`. Nothing to call by ha
 pwsh -File <plugin>/scripts/tracking.ps1 off            # all projects, for you
 pwsh -File <plugin>/scripts/tracking.ps1 off -Project   # this project only
 ```
-Or just ask Claude to turn tracking off. Hooks need PowerShell 7 (`pwsh`).
+Or just ask Claude to turn tracking off.
 
-## Built-in rules
+## Coding rules
 
 | Rule | File | Project override (`.dev-flow.json`) |
 |---|---|---|
@@ -126,9 +165,10 @@ Or just ask Claude to turn tracking off. Hooks need PowerShell 7 (`pwsh`).
 | API documentation | `skills/api-doc/references/api-documentation.md` | `paths.apiDocRules` |
 | Commit messages (Conventional Commits, English, never commit/push) | `skills/commit-draft/references/commit-instructions.md` | `paths.commitRules` |
 
-Core coding rules are the minimum every project follows. A project's own rules (`paths.rules`) add to them and may
-override a core **Default** rule; core **[Must]** rules (security, user-run database changes, proto compatibility)
-are never relaxed. Rule IDs: `C1.1` … in the core, `§1.1` … in project rules.
+Core coding rules are the minimum every project follows, based on Microsoft's C# coding conventions and .NET design
+guidelines. A project's own rules (`paths.rules`) add to them and may override a core **Default** rule; core
+**[Must]** rules (security, user-run database changes, proto compatibility) are never relaxed. Rule IDs: `C1.1` …
+in the core, `§1.1` … in project rules.
 
 ## Workspace (local-only, outside the repos)
 
@@ -146,7 +186,7 @@ Tickets, specs, API test logs and caches can live outside the repos, in a worksp
 
 | File | Contains | Commit? |
 |---|---|---|
-| `<project>/.dev-flow.json` | Jira URL, Bitbucket workspace, folders, log file names, languages | personal by default (`.git/info/exclude`); commit only if the whole team adopts the plugin |
+| `<project>/.dev-flow.json` | Jira URL, Bitbucket workspace, workspace and folders, rules and docs paths, log file names, languages, build/test commands, local testing mode, review base branch | personal by default (`.git/info/exclude`); commit only if the whole team adopts the plugin |
 | coding rules (`paths.rules` + files it lists) | the project's coding rules, e.g. `.claude/rules/rule.md` | ✅ yes, inside the repo |
 | `~/.dev-flow/credentials.json` | Atlassian email + Jira/Bitbucket API tokens | ❌ never |
 | `<workspace>/API_test/<repo>/config_swagger.json` | base URLs per env, bearer tokens, OAuth client, test users | ❌ never |
@@ -181,24 +221,48 @@ Tokens are never printed, logged or sent to the chat.
 | `scripts/call-api.ps1 -Target dev -Method GET -Path /x -Expect 200` | API call with token from config, token masked |
 | `scripts/stage-timer.ps1 show -Ticket KEY` | Timing table per stage (recorded automatically by hooks) |
 | `scripts/tracking.ps1 status/on/off` | Turn automatic timing / feedback log on or off (personal or `-Project`) |
-| `scripts/plugin-log.ps1 add/ticket-summary/summary` | Plugin evaluation log in `~/.dev-flow/plugin-log.jsonl`: per-ticket summaries (automatic at `logged`), plus notes you ask Claude to add |
+| `scripts/plugin-log.ps1 add/ticket-summary/summary` | Plugin feedback log in `~/.dev-flow/plugin-log.jsonl`: per-ticket summaries (automatic at `logged`), notes from `retro` or that you ask Claude to add |
 | `scripts/show-config.ps1 <file>` | Print a personal config with every secret masked |
 | `scripts/save-token.ps1 -Target dev -Token <v>` | Save a token captured from the browser login into the config (prints expiry only) |
 | `scripts/get-token.ps1 -Target dev` | Optional: OAuth2 password/client_credentials token → config (not printed) |
 | `scripts/fetch-month-tickets.ps1 -Period 2026-09 -OutFile f.json` | Tickets per source in timekeeper.json via Jira REST (JQL) |
-| `scripts/plan-timekeeper.ps1 -InputFile in.json -OutDir dir` | 8h/day plan: holidays, leave, meetings, even split across active tickets; CSV + post chunks |
+| `scripts/plan-timekeeper.ps1 -InputFile in.json -OutDir dir` | Monthly plan: holidays, leave, meetings, even split across active tickets; CSV + post chunks |
+
+## Troubleshooting
+
+| Symptom | What to do |
+|---|---|
+| "the plugin is installed incompletely" | The installed copy lacks `reference/`, `rules/`, `templates/` or `scripts/`. Reinstall the plugin. |
+| "`.dev-flow.json` is missing" | Run `/tai-dev-flow:setup-project` in that repo. |
+| Hooks do nothing, or report a `pwsh` error | Install PowerShell 7, check `pwsh -v`, restart Claude Code. |
+| "Blocked by tai-dev-flow: git commit …" | Expected: run the command `commit-draft` gave you yourself. |
+| Credentials error when fetching a ticket | Fill `~/.dev-flow/credentials.json` (or the `DEVFLOW_*` variables); `setup-project` checks it. |
+| `call-api.ps1` exit 4 `TOKEN_EXPIRED`, or a 401 | Log in again; `api-test` opens the login page and saves the new token. |
+| The agent did something the rules forbid | Run `/tai-dev-flow:retro <KEY>` and record it, so the plugin can be fixed. |
+
+## Feedback
+
+Run `/tai-dev-flow:retro <KEY>` after a ticket: it lists what to improve in the plugin, the rules and the project
+setup, and records what you accept in `~/.dev-flow/plugin-log.jsonl`. `scripts/plugin-log.ps1 summary` shows the
+totals per skill. Share findings with the plugin maintainer, or open an issue or pull request on GitHub.
 
 ## Repository layout
 
 ```
-.claude-plugin/   plugin.json, marketplace.json
-skills/<name>/    SKILL.md for each step
-rules/core/       core coding rules (baseline for every project)
-scripts/          PowerShell scripts (+ lib/)
-templates/        project/personal config templates and document templates
-reference/        core.md (read by every skill) + workspace.md, testing.md, tracking.md (read on demand)
+.claude-plugin/          plugin.json, marketplace.json
+hooks/                   hooks.json (guard + tracking hooks)
+skills/<name>/           SKILL.md for each step (+ references/ for skill-specific rules and snippets)
+rules/core/              core coding rules (baseline for every project)
+reference/               core.md (read by every skill) + workspace.md, testing.md, tracking.md (read on demand)
+scripts/                 PowerShell scripts (+ lib/, hooks/)
+templates/               project/personal config templates and document templates
 ```
 
 ## Versioning
 
-Bump `version` in `.claude-plugin/plugin.json` and `marketplace.json` for every release so installs pick up the update.
+Every release bumps `version` in `.claude-plugin/plugin.json` and `marketplace.json`, so installs pick up the update,
+and adds an entry to [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+[MIT](LICENSE): free to use, change and share, as long as the copyright notice stays with the code.

@@ -1,7 +1,7 @@
 {
   "$comment": "PERSONAL file: copy to ~/.dev-flow/timekeeper.json and fill in your own values. No secrets here — Timekeeper and SRM tokens stay in the browser session.",
   "timekeeper": {
-    "url": "https://timekeeper.siliconstack.com.au",
+    "url": "https://timekeeper.example.com",
     "userId": "YOUR-TIMEKEEPER-USER-GUID",
     "$auth": "Session cookie from the Microsoft login. All calls run with fetch() inside the logged-in Timekeeper tab; nothing is stored.",
     "postPath": "/data/post?uri=entry",
@@ -35,8 +35,8 @@
     "idsAsStrings": true
   },
   "srm": {
-    "url": "https://srm.siliconstack.com.au",
-    "api": "https://srm-api.siliconstack.com.au",
+    "url": "https://srm.example.com",
+    "api": "https://srm-api.example.com",
     "tokenLocalStorageKey": "accessToken",
     "ignoreLeaveTypes": [
       "Work From Home"

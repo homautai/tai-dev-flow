@@ -11,7 +11,7 @@ results (keys only) before relying on field names, and note what you found in `h
 
 ```js
 (async () => {
-  const api = 'https://srm-api.siliconstack.com.au';           // srm.api
+  const api = 'https://srm-api.example.com';                   // srm.api
   const start = '2026-09-01', end = '2026-09-30';              // the period
   const firstPage = { 1: 1, 2: 1, 3: 1 };                      // per status; raise only to continue a truncated run
   const token = localStorage.getItem('accessToken');           // srm.tokenLocalStorageKey
@@ -117,7 +117,7 @@ Paste the content of `chunks/chunk-NN.json` as `entries`:
   return JSON.stringify({ posted, of: entries.length, ids });
 })()
 ```
-Each entry looks like `{"ticketNumber":"NTGRTN-87","reference":"","customerID":"44","reportingCodeID":"314","activityTypeID":"2","ticketLink":"…","description":"…","duration":8,"isBillable":false,"isOvertime":false,"startDateTime":"09/02/2026","endDateTime":"09/02/2026"}`.
+Each entry looks like `{"ticketNumber":"PROJ-87","reference":"","customerID":"12","reportingCodeID":"345","activityTypeID":"2","ticketLink":"…","description":"…","duration":8,"isBillable":false,"isOvertime":false,"startDateTime":"09/02/2026","endDateTime":"09/02/2026"}`.
 The response body of each POST is the new entry id (e.g. `430133`). The snippet **stops at the first error**:
 `posted` < `of` means the entries after the failing one were not sent. Report it and post nothing more until it is
 understood. A network error or a 5xx may still have saved the failing entry, so reload that day's totals before
